@@ -325,7 +325,18 @@ details.patch > summary {
   font-weight: 700;
 }
 details.patch > summary::-webkit-details-marker { display: none; }
-.patch-inner { padding: 0 18px 18px; border-top: 1px solid var(--line); }
+.patch-inner { padding: 4px 18px 18px; border-top: 1px solid var(--line); }
+.patch-raw {
+  white-space: pre-wrap;
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
 
 code {
   font-family: var(--mono);
@@ -361,7 +372,7 @@ code {
       <div class="page-head">
         <div>
           <h1>Umbrys 3.7</h1>
-          <div class="sub">Synthèse technique du serveur — détails complets dans l'onglet Patchs.</div>
+          <div class="sub">Synthèse technique du serveur — notes complètes dans <button class="btn" onclick="openPage('patch')">Patchs</button></div>
         </div>
       </div>
 
@@ -394,29 +405,89 @@ code {
       <div class="page-head">
         <div>
           <h1>Patchs</h1>
-          <div class="sub">Liste déroulante des patchs — seules les infos utiles sont reprises dans les pages.</div>
+          <div class="sub">Détail intégral des notes de patch dans la liste déroulante.</div>
         </div>
       </div>
 
       <details class="patch" open>
         <summary>
-          <span>v1.0 → v1.09 · Passage en 3.7</span>
+          <span>v1.0 → v1.09 · Passage en 3.7 (patch complet)</span>
           <span class="mono" style="color:var(--muted)">Déc. 2026</span>
         </summary>
         <div class="patch-inner">
-          <div class="section-h">Résumé par système</div>
-          <div class="tbl-box" style="margin-bottom:0">
-            <table>
-              <thead><tr><th>Système</th><th>Changements majeurs</th></tr></thead>
-              <tbody>
-                <tr><td><strong>Classes</strong></td><td>Kazama (CàC poings, maîtrise unique, Dofus offert) ; Bellaphone (D.P.S, <code>Bellaura</code> & <code>Sérénade</code> globales).</td></tr>
-                <tr><td><strong>Paragon & Glyphes</strong></td><td>4 paliers, 8 nœuds (320 niv.), glyphe requise ; 4 raretés ; 3 Mythiques (-1 PA, +10 dmg base).</td></tr>
-                <tr><td><strong>Difficultés & WB</strong></td><td>PNJ « Choisis ta difficulté » ; +15%/Tourment dès IV (max +295%) ; 4 WB/h, 15 min, 25% Mythique (101–200).</td></tr>
-                <tr><td><strong>Héros & Stuff</strong></td><td>3 secondaires max ; Tier 10, 10 Dofus, 2 Gemmes (15%), 6 Dracorunes ; <code>.start</code> 500/750/1 500/10 000.</td></tr>
-                <tr><td><strong>Combat & PvM</strong></td><td>Roublabot jouable, Solo actif, <code>.vagues</code> limité à la 1re (sauf Élite), Osavora ouvert, 4 slots artefact, 12 succès score.</td></tr>
-              </tbody>
-            </table>
-          </div>
+          <div class="section-h">Umbrys passe en 3.7 !</div>
+          <div class="patch-raw">Le client passe de la version 2.51 à la version 3.7. Ce changement ouvre des tas de nouvelles possibilités de gameplay, alors place à vos idées !
+- La transition prend du temps pour chaque interface : le gameplay a été rendu fonctionnel le plus tôt possible, mais tout n'est pas encore terminé.
+- Chaque suggestion compte, mais n'abusez pas : on vise le anka-like+ :P
+- Le salon Bug-Report du Discord a été nettoyé pour débugger dans les meilleures conditions.</div>
+
+          <div class="section-h">Nouvelles classes</div>
+          <div class="patch-raw">Le Kazama :
+* Les Kazamas ne jurent que par leurs poings. Bandages serrés et pieds bien ancrés, ils cherchent le combat au corps à corps et frappent vite et fort.
+* Premier personnage d'une série de 3 nouvelles classes (Bellaphone exclu).
+* Possède ses propres sorts et mécaniques à découvrir en jeu !
+* Maîtrise de classe unique !
+* Un dofus a été créé pour son intégration, offert dès la création d'un Kazama.
+
+Le Bellaphone :
+* Les Bellaphones sont les envoyés des Dragons Primordiaux. Bénis par les auras héritées des lignées draconiques, ils galvanisent ceux qui les suivent au combat... et précipitent la défaite des ennemis trop pressants ! La Source qui les a vus naître est le berceau de la vie.
+* Maîtrise de classe : D.P.S
+* Possède ses propres sorts et mécaniques à découvrir en jeu !
+* Bellaura et Sérenade s'appliquent à toutes les classes, pas uniquement au Bellaphone.</div>
+
+          <div class="section-h">Personnage & Mode Héros</div>
+          <div class="patch-raw">Personnage :
+* Création et suppression de personnage fonctionnelles.
+* Apparat gratuit dès la création (Shift + C).
+* À la création : quêtes Tour du monde et Tuto Accès Donjon.
+* Clefs de donjon : téléportation directe (double-clic ou clic droit -> Utiliser).
+* Maîtrise de classe visible dans les altérations.
+
+Mode Héros (jusqu'à 3 personnages secondaires) :
+* Connexion : favoris pour connecter automatiquement les secondaires à la connexion du principal.
+* Changement de secondaire : possible à tout moment (hors combat).
+* Inventaire : partagé en commun avec le personnage principal.
+* Interface : switch en un clic dans chaque menu (Stats, Sorts, Succès, Inventaire, etc.).
+* Combat : le secondaire entre en combat avec vous et la vue bascule sur le joueur actif.
+* Guilde : secondaires ajoutés automatiquement + bonus de guilde actifs.
+* Paragon : aligné sur le plus haut paragon du compte ; plus de message de level up des secondaires sur le principal.</div>
+
+          <div class="section-h">Paragons & Glyphes</div>
+          <div class="patch-raw">Paragons :
+* Inspiré de Diablo, accessible depuis le menu des caractéristiques ou clic sur le personnage -> Paragon.
+* 4 niveaux (I, II, III, IV), nécessite une Glyphe équipée pour placer des points.
+* 1 glyphe centrale + 8 nœuds (10 niveaux/nœud = 80/paragon, 320 au total ; niveau 320 min pour tout remplir).
+* Chaque nœud : Vitalité, Dommages + choix entre 2 stats élémentaires ; ligne complète requise avant le suivant.
+
+Glyphes :
+* 4 raretés : Commune, Héroïque, Légendaire, Mythique.
+* 2 stats parmi Vitalité (toujours présente), Sagesse, Prospection, Puissance.
+* Passifs dès Héroïque (Légendaires plus puissants).
+* Mythiques (3) : Prospection (500 PP, 400 Vita), Puissance (200 Puissance, +30 dmg Terre/Feu/Eau/Air), Chaos (600 Vita, 250 PP, +10% Force/Agi/Intel/Chance).
+* Toutes les Mythiques : -1 PA sur les sorts, +10 dommages de base + passif légendaire + passif mythique aléatoire (35% double coup, -40% dommages subis, +10% dommages finaux).</div>
+
+          <div class="section-h">Difficulté sélectionnable & Boss mondiaux</div>
+          <div class="patch-raw">Difficulté (PNJ « Choisis ta difficulté » sur map start, remplace Mode Ombre) :
+* Défaut Normal (XP de base divisée par 2 vs avant) ; changement hors combat ; le lanceur fixe la difficulté.
+* Normal (100% Vita, 100% XP, 100% drop) jusqu'à Tourment XVI (1000% Vita, +800 Puissance, 440% XP, 270% drop, +295% Fragments WB, niv 200+).
+* Tourment IV+ : +15% Fragments de Glyphe / Tourment sur les boss mondiaux. Tourment IX+ : niveau 200 minimum.
+
+Boss mondiaux :
+* Toutes les 60 min (heure pile et demie), 4 boss (1-50, 51-100, 101-150, 151-200), restent 15 min.
+* Annonces chat (vert/rouge/violet) ; stats grade max + 30% vitalité ; 25% Mythique sur 101-150 et 151-200.
+* Récompenses (100%/joueur) : Fragments (3 × niveau), 1 Glyphe (Mythique garantie si boss Mythique), 1 Gemme Horadrique.</div>
+
+          <div class="section-h">Combat, Challenges, PvM, Équipement, Économie, Social & Patch</div>
+          <div class="patch-raw">Combat & Challenges : placement/tours/pings corrigés, Roublabot jouable, variantes équipables, Solo de retour, Tueur à vue / Miroir / Distance de sécurité, .vagues limité à la 1re vague (sauf Élite).
+PvM & Artefacts : Osavora accessible, Gemmes Horadriques de stats (0,01%), 4 slots d'artefact (100% Kardorim / Tournesol / Mob l'Éponge ; autres 0,5% à 0,15%).
+Succès : tous dès niv 1 (hors prérequis niveau), 12 succès de score (tous les 600 pts = 1 dofus), chaîne de clefs.
+Équipement & Dracorunes : Tier 10 + FM, 10 slots Dofus (niv 6), 2 slots Gemme Horadrique (15%), Bouclier de l'Intrépide revu, Truk divin -> Fragment de Glyphe, 6 Dracorunes dès niv 1.
+Captain Amakna (.start) : achat 500 / 750 / 1 500 / 10 000 ; destruction 50 / 100 / 150 / 5 000 fragments.
+Économie & Social : M. Bonafer, FM équilibrée, filtre Caractéristiques, Vendre tout protégé, Auto Follow/Join/Ready, Guildalogemme (1 000 k) + .guild, cosmétiques corrigés.
+Conservé : Maîtrise de classe, sorts 2.51 (modifs Dvil).
+Retiré : multiplicateur vitalité PvM, slot pokémon, cosmétiques à stats, évolution des dofus, gobelin en donjon.
+Optimisation : fenêtre Windows débloquée à la fermeture.
+Suite : Songe Infini, Lignée Draconique à découvrir en jeu.</div>
         </div>
       </details>
     </section>
