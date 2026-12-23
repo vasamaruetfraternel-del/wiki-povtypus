@@ -1,766 +1,546 @@
 <!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Umbrys 3.7 — Wiki</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-:root {
-  --bg: #0c0e0a;
-  --panel: #131610;
-  --panel-2: #191d15;
-  --panel-3: #20251b;
-  --line: #2a3024;
-  --line-2: #3b4333;
-  --gold: #e2b128;
-  --gold-bg: rgba(226, 177, 40, 0.1);
-  --gold-line: rgba(226, 177, 40, 0.35);
-  --green: #82c91e;
-  --green-bg: rgba(130, 201, 30, 0.12);
-  --blue: #5c9eff;
-  --blue-bg: rgba(92, 158, 255, 0.12);
-  --purple: #c58fff;
-  --purple-bg: rgba(197, 143, 255, 0.13);
-  --red: #ff6b5b;
-  --red-bg: rgba(255, 107, 91, 0.12);
-  --text: #f3eee0;
-  --muted: #a39d8b;
-  --dim: #6e695b;
-  --font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
-}
-
-body {
-  font-family: var(--font);
-  background: var(--bg);
-  color: var(--text);
-  font-size: 14px;
-  line-height: 1.5;
-  min-height: 100vh;
-}
-
-/* Header */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  height: 56px;
-  background: #10130d;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 20px;
-  overflow-x: auto;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-right: 16px;
-  margin-right: 8px;
-  border-right: 1px solid var(--line);
-  font-weight: 700;
-  color: var(--gold);
-  cursor: pointer;
-  white-space: nowrap;
-}
-.brand small {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--muted);
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-.tab {
-  appearance: none;
-  background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  color: var(--muted);
-  font: 500 13px/1 var(--font);
-  padding: 19px 12px 17px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.tab:hover { color: var(--text); }
-.tab.active { color: var(--gold); border-bottom-color: var(--gold); font-weight: 600; }
-
-/* Shell */
-.shell {
-  max-width: 1280px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 28px;
-  padding: 28px 24px 72px;
-  align-items: start;
-}
-@media (max-width: 960px) {
-  .shell { grid-template-columns: 1fr; padding: 20px 14px 56px; }
-  .rail { display: none; }
-}
-
-.rail {
-  position: sticky;
-  top: 84px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 14px;
-}
-.rail-title {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--dim);
-  margin-bottom: 8px;
-}
-.rail a {
-  display: block;
-  color: var(--muted);
-  text-decoration: none;
-  font-size: 13px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.rail a:hover { background: var(--panel-2); color: var(--text); }
-
-.page { display: none; }
-.page.active { display: block; }
-
-.page-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  padding-bottom: 14px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--line);
-}
-.page-head h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
-.page-head .sub { color: var(--muted); font-size: 13.5px; }
-
-.section-h {
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--gold);
-  margin: 26px 0 10px;
-}
-.section-h:first-child { margin-top: 0; }
-
-.callout {
-  background: var(--gold-bg);
-  border: 1px solid var(--gold-line);
-  border-left: 3px solid var(--gold);
-  border-radius: 8px;
-  padding: 12px 16px;
-  margin-bottom: 18px;
-  font-size: 13.5px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-
-.btn {
-  appearance: none;
-  background: var(--panel-2);
-  border: 1px solid var(--gold-line);
-  color: var(--gold);
-  font: 600 12px/1 var(--font);
-  padding: 7px 11px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.btn:hover { background: var(--gold-bg); }
-
-/* Stats strip */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-  overflow: hidden;
-  margin-bottom: 22px;
-}
-@media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
-.stat {
-  padding: 14px 16px;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
-}
-.stat:hover { background: var(--panel-2); }
-.stat .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-.stat .v { font-size: 17px; font-weight: 700; margin-top: 3px; }
-.stat .d { font-size: 12px; color: var(--dim); margin-top: 2px; }
-
-/* Tables */
-.tbl-box {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  overflow-x: auto;
-  margin-bottom: 20px;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13.5px;
-}
-th {
-  background: var(--panel-2);
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  text-align: left;
-  padding: 11px 14px;
-  border-bottom: 1px solid var(--line-2);
-  white-space: nowrap;
-}
-td {
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--line);
-  vertical-align: top;
-}
-tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.015); }
-tbody tr:hover td { background: var(--gold-bg); }
-tr:last-child td { border-bottom: none; }
-th.r, td.r { text-align: right; }
-.mono { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
-
-.tag {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 11.5px;
-  font-weight: 600;
-  border: 1px solid transparent;
-  white-space: nowrap;
-}
-.g { background: var(--green-bg); color: #a7e838; border-color: rgba(130,201,30,.35); }
-.b { background: var(--blue-bg); color: #8ec0ff; border-color: rgba(92,158,255,.35); }
-.o { background: var(--gold-bg); color: #f5c946; border-color: var(--gold-line); }
-.p { background: var(--purple-bg); color: #dcb7ff; border-color: rgba(197,143,255,.38); }
-.r-tag { background: var(--red-bg); color: #ff9488; border-color: rgba(255,107,91,.38); }
-
-/* Two-col sheets */
-.cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
-@media (max-width: 760px) { .cols-2 { grid-template-columns: 1fr; } }
-.sheet {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 18px 20px;
-}
-.sheet h2 { font-size: 16px; color: var(--gold); margin-bottom: 10px; }
-.sheet ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 13.5px; }
-.sheet li strong { color: var(--text); }
-
-/* Paragon layout */
-.paragon-grid-wrap {
-  display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  gap: 20px;
-  margin-bottom: 22px;
-  align-items: start;
-}
-@media (max-width: 880px) { .paragon-grid-wrap { grid-template-columns: 1fr; } }
-.ring-box {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 16px;
-}
-.ring {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 12px 0;
-}
-.n {
-  background: var(--panel-2);
-  border: 1px solid var(--line-2);
-  border-radius: 8px;
-  padding: 12px 6px;
-  text-align: center;
-  cursor: pointer;
-}
-.n:hover { border-color: var(--gold-line); }
-.n.on { border-color: var(--gold); background: var(--gold-bg); }
-.n.mid { border: 1.5px solid var(--gold); background: var(--panel-3); cursor: default; }
-.n small { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
-.n b { display: block; font-size: 13px; margin-top: 2px; }
-.n.mid b { color: var(--gold); }
-
-/* Patch details */
-details.patch {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  margin-bottom: 14px;
-}
-details.patch[open] { border-color: var(--gold-line); }
-details.patch > summary {
-  list-style: none;
-  cursor: pointer;
-  padding: 14px 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-weight: 700;
-}
-details.patch > summary::-webkit-details-marker { display: none; }
-.patch-inner { padding: 4px 18px 18px; border-top: 1px solid var(--line); }
-.patch-raw {
-  white-space: pre-wrap;
-  font-family: var(--font);
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--muted);
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 14px 16px;
-}
-
-code {
-  font-family: var(--mono);
-  font-size: 12px;
-  background: var(--panel-3);
-  border: 1px solid var(--line);
-  padding: 1px 5px;
-  border-radius: 4px;
-  color: var(--gold);
-}
-</style>
-</head>
-<body>
-
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Umbrys 3.7 — Wiki</title><style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0c0e0a;--panel:#131610;--panel-2:#191d15;--panel-3:#20251b;--line:#2a3024;--line-2:#3b4333;
+--gold:#e2b128;--gold-bg:rgba(226,177,40,.1);--gold-line:rgba(226,177,40,.35);--green:#82c91e;--green-bg:rgba(130,201,30,.12);
+--blue:#5c9eff;--blue-bg:rgba(92,158,255,.12);--purple:#c58fff;--purple-bg:rgba(197,143,255,.13);--red:#ff6b5b;--red-bg:rgba(255,107,91,.12);
+--text:#f3eee0;--muted:#a39d8b;--dim:#6e695b;--font:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;--mono:ui-monospace,"Cascadia Code",Consolas,monospace}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.55;min-height:100vh}
+a{color:var(--gold)}
+.topbar{position:sticky;top:0;z-index:30;height:58px;background:rgba(14,17,11,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:2px;padding:0 24px;overflow-x:auto}
+.brand{display:flex;align-items:center;gap:9px;padding-right:18px;margin-right:10px;border-right:1px solid var(--line);font-weight:800;font-size:16px;color:var(--gold);cursor:pointer;white-space:nowrap;letter-spacing:-.01em}
+.brand small{font-family:var(--mono);font-size:11px;color:var(--muted);background:var(--panel-2);border:1px solid var(--line);padding:2px 6px;border-radius:4px;font-weight:500}
+.tab{appearance:none;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font:500 13px/1 var(--font);padding:20px 13px 18px;cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);font-weight:600}
+.shell{max-width:1560px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:32px;padding:30px 28px 80px;align-items:start}
+@media (max-width:1000px){.shell{grid-template-columns:1fr;padding:20px 16px 56px}.rail{display:none}}
+.rail{position:sticky;top:88px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;max-height:calc(100vh - 110px);overflow:auto}
+.rail-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:8px}
+.rail a{display:block;color:var(--muted);text-decoration:none;font-size:13px;padding:6px 9px;border-radius:6px;cursor:pointer;border-left:2px solid transparent}
+.rail a:hover{background:var(--panel-2);color:var(--text);border-left-color:var(--gold-line)}
+.page{display:none}.page.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;padding:30px 32px;margin-bottom:24px;
+background:radial-gradient(1200px 300px at 0% 0%,rgba(226,177,40,.13),transparent 60%),radial-gradient(800px 260px at 100% 100%,rgba(130,201,30,.08),transparent 60%),var(--panel)}
+.hero h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.hero p{color:var(--muted);font-size:14.5px;max-width:860px;margin-top:6px}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font-size:12px;font-weight:600;color:var(--gold);background:var(--gold-bg);border:1px solid var(--gold-line);border-radius:999px;padding:4px 11px}
+.page-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;padding-bottom:16px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.page-head h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.page-head .sub{color:var(--muted);font-size:13.5px;margin-top:3px}
+.section-h{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--gold);margin:34px 0 12px;display:flex;align-items:center;gap:10px;scroll-margin-top:80px}
+.section-h::after{content:"";flex:1;height:1px;background:var(--line)}
+.section-h:first-child{margin-top:0}
+.lead{color:var(--muted);font-size:14px;margin:-4px 0 14px;max-width:1000px}
+.callout{background:var(--gold-bg);border:1px solid var(--gold-line);border-left:3px solid var(--gold);border-radius:8px;padding:12px 16px;margin-bottom:18px;font-size:13.5px}
+.callout.blue{background:var(--blue-bg);border-color:rgba(92,158,255,.35);border-left-color:var(--blue)}
+.callout.purple{background:var(--purple-bg);border-color:rgba(197,143,255,.38);border-left-color:var(--purple)}
+.btn{appearance:none;background:var(--panel-2);border:1px solid var(--gold-line);color:var(--gold);font:600 12px/1 var(--font);padding:7px 11px;border-radius:6px;cursor:pointer}
+.btn:hover{background:var(--gold-bg)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:24px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;cursor:pointer;transition:border-color .15s,background .15s}
+.kpi:hover{border-color:var(--gold-line);background:var(--panel-2)}
+.kpi .k{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.kpi .v{font-size:22px;font-weight:800;margin-top:4px;letter-spacing:-.01em}
+.kpi .d{font-size:12.5px;color:var(--dim);margin-top:2px}
+.grid{display:grid;gap:16px;margin-bottom:20px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1200px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.card h3{font-size:15.5px;color:var(--gold);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.card p{color:var(--muted);font-size:13.5px}
+.card p+p{margin-top:8px}
+.card ul{padding-left:18px;display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:13.5px}
+.card li strong,.card p strong{color:var(--text)}
+.card .big{font-size:26px;font-weight:800;color:var(--text);letter-spacing:-.02em}
+.tbl-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow-x:auto;margin-bottom:20px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{background:var(--panel-2);color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:11px 14px;border-bottom:1px solid var(--line-2);white-space:nowrap;position:sticky;top:0}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+tbody tr:hover td{background:var(--gold-bg)}
+tr:last-child td{border-bottom:none}
+th.r,td.r{text-align:right}th.c,td.c{text-align:center}
+.mono{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+.dim{color:var(--dim)}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11.5px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.g{background:var(--green-bg);color:#a7e838;border-color:rgba(130,201,30,.35)}
+.b{background:var(--blue-bg);color:#8ec0ff;border-color:rgba(92,158,255,.35)}
+.o{background:var(--gold-bg);color:#f5c946;border-color:var(--gold-line)}
+.p{background:var(--purple-bg);color:#dcb7ff;border-color:rgba(197,143,255,.38)}
+.r-tag{background:var(--red-bg);color:#ff9488;border-color:rgba(255,107,91,.38)}
+code{font-family:var(--mono);font-size:12px;background:var(--panel-3);border:1px solid var(--line);padding:1px 5px;border-radius:4px;color:var(--gold)}
+/* sorts */
+table.spells td{font-size:13px}
+.lvl{font-family:var(--mono);color:var(--gold);font-weight:700;width:52px}
+.sp-name{font-weight:700;color:var(--text)}
+.sp-desc{color:var(--muted);font-size:12.5px;margin-top:2px;max-width:520px}
+.sp-tags{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px}
+.el{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;border:1px solid}
+.el-terre{color:#d8b25a;border-color:rgba(216,178,90,.45);background:rgba(216,178,90,.1)}
+.el-feu{color:#ff8a6a;border-color:rgba(255,138,106,.45);background:rgba(255,138,106,.1)}
+.el-eau{color:#67c7ff;border-color:rgba(103,199,255,.45);background:rgba(103,199,255,.1)}
+.el-air{color:#8fe08a;border-color:rgba(143,224,138,.45);background:rgba(143,224,138,.1)}
+.el-neutre{color:#c9c3b3;border-color:rgba(201,195,179,.4);background:rgba(201,195,179,.08)}
+.el-best{color:#dcb7ff;border-color:rgba(197,143,255,.45);background:rgba(197,143,255,.1)}
+.po{font-size:10px;color:var(--dim)}
+.cd{font-size:10.5px;color:var(--dim);font-family:var(--font)}
+/* classes */
+.class-head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-bottom:18px}
+@media (max-width:1000px){.class-head{grid-template-columns:1fr}}
+.class-card{border:1px solid var(--line);border-radius:14px;padding:22px 24px;background:radial-gradient(700px 220px at 0% 0%,var(--cc,rgba(226,177,40,.12)),transparent 65%),var(--panel)}
+.class-card h2{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.class-card .role{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.class-card p{color:var(--muted)}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.subtab{appearance:none;background:var(--panel);border:1px solid var(--line);color:var(--muted);font:600 13px/1 var(--font);padding:10px 14px;border-radius:8px;cursor:pointer}
+.subtab:hover{color:var(--text);border-color:var(--line-2)}
+.subtab.active{color:var(--gold);border-color:var(--gold-line);background:var(--gold-bg)}
+.subpage{display:none}.subpage.active{display:block}
+.meter{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:10px 0 4px}
+.meter span{height:10px;border-radius:3px;background:var(--panel-3);border:1px solid var(--line-2)}
+.meter span.t1{background:rgba(92,158,255,.45)}.meter span.t2{background:rgba(226,177,40,.55)}.meter span.t3{background:rgba(255,107,91,.6)}
+.lin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}
+@media (max-width:1200px){.lin-grid{grid-template-columns:repeat(2,1fr)}}@media (max-width:760px){.lin-grid{grid-template-columns:1fr}}
+.lin{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--lc);border-radius:12px;padding:16px 18px}
+.lin-h{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:8px}
+.lin-dot{width:10px;height:10px;border-radius:50%;background:var(--lc);box-shadow:0 0 10px var(--lc)}
+.lin-k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold);margin-top:8px;font-weight:700}
+.lin p{color:var(--muted);font-size:12.5px;margin-top:3px}
+/* paragon */
+.para{display:grid;grid-template-columns:380px minmax(0,1fr);gap:18px;margin-bottom:20px;align-items:start}
+@media (max-width:1000px){.para{grid-template-columns:1fr}}
+.ring{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.n{background:var(--panel-2);border:1px solid var(--line-2);border-radius:10px;padding:12px 6px;text-align:center}
+.n small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.n b{display:block;font-size:13px;margin-top:2px}
+.n.mid{border:1.5px solid var(--gold);background:radial-gradient(circle,rgba(226,177,40,.18),transparent 70%),var(--panel-3)}
+.n.mid b{color:var(--gold)}
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:10px}
+.step{display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:start}
+.step::before{counter-increment:s;content:counter(s);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:var(--bg);background:var(--gold);font-size:13px}
+.step p{color:var(--muted);font-size:13.5px}.step p strong{color:var(--text)}
+.rar-c{color:#a7e838}.rar-h{color:#8ec0ff}.rar-l{color:#f5c946}.rar-m{color:#dcb7ff}
+.foot{color:var(--dim);font-size:12px;margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+</style></head><body>
 <header class="topbar">
   <div class="brand" onclick="openPage('accueil')">Umbrys <small>3.7</small></div>
-  <button class="tab active" data-t="accueil" onclick="openPage('accueil')">Accueil</button>
-  <button class="tab" data-t="patch" onclick="openPage('patch')">Patchs</button>
+  <button class="tab" data-t="accueil" onclick="openPage('accueil')">Accueil</button>
   <button class="tab" data-t="classes" onclick="openPage('classes')">Classes</button>
-  <button class="tab" data-t="paragon" onclick="openPage('paragon')">Paragon & Glyphes</button>
+  <button class="tab" data-t="paragon" onclick="openPage('paragon')">Paragon &amp; Glyphes</button>
+  <button class="tab" data-t="wb" onclick="openPage('wb')">Boss mondiaux</button>
   <button class="tab" data-t="difficulte" onclick="openPage('difficulte')">Difficultés</button>
-  <button class="tab" data-t="wb" onclick="openPage('wb')">World Boss</button>
-  <button class="tab" data-t="systemes" onclick="openPage('systemes')">Héros, Stuff & PvM</button>
+  <button class="tab" data-t="donjons" onclick="openPage('donjons')">Donjons &amp; Succès</button>
+  <button class="tab" data-t="stuff" onclick="openPage('stuff')">Équipement</button>
+  <button class="tab" data-t="combat" onclick="openPage('combat')">Combat &amp; Challenges</button>
+  <button class="tab" data-t="perso" onclick="openPage('perso')">Personnage &amp; Héros</button>
 </header>
+<div class="shell"><aside class="rail" id="rail"></aside><main>
 
-<div class="shell">
-  <aside class="rail" id="rail"></aside>
 
-  <main>
+<section id="accueil" class="page">
+  <div class="hero">
+    <h1>Bienvenue sur Umbrys 3.7</h1>
+    <p>Un serveur « anka-like + » : le Dofus que vous connaissez, enrichi de systèmes de progression longue durée.
+    Deux nouvelles classes, un Paragon à 320 points, des glyphes à passifs, des boss mondiaux toutes les heures et dix-huit
+    niveaux de difficulté pour mesurer votre équipe.</p>
+    <div class="chips"><span class="chip">Départ niveau 1</span><span class="chip">Mode Héros : 3 secondaires</span>
+    <span class="chip">Clefs par les succès</span><span class="chip">Tier 10 + FM</span><span class="chip">Tourment XVI</span></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi" onclick="openPage('classes')"><div class="k">Nouvelles classes</div><div class="v">Kazama · Bellaphone</div><div class="d">+ 6 voies draconiques pour tous</div></div>
+    <div class="kpi" onclick="openPage('paragon')"><div class="k">Paragon</div><div class="v">320 points</div><div class="d">8 nœuds · 4 rangs · 4 raretés de glyphe</div></div>
+    <div class="kpi" onclick="openPage('wb')"><div class="k">Boss mondiaux</div><div class="v">4 / heure</div><div class="d">+ 1 boss Mythique toutes les 25 min</div></div>
+    <div class="kpi" onclick="openPage('difficulte')"><div class="k">Difficultés</div><div class="v">18 modes</div><div class="d">Normal → Tourment XVI</div></div>
+  </div>
+  <div class="section-h" data-rail="Par où commencer">Par où commencer</div>
+  <div class="grid g3">
+    <div class="card"><h3>1 · Créer son personnage</h3><ul>
+      <li><strong>Panoplie d'aventurier</strong> offerte à la création, apparat gratuit (<code>Shift + C</code>).</li>
+      <li>Quêtes <strong>Tour du monde</strong> et <strong>Tuto Accès Donjon</strong> lancées automatiquement.</li>
+      <li>Choisissez une <strong>voie draconique</strong> : sa Bellaura vous suit dans chaque combat.</li></ul></div>
+    <div class="card"><h3>2 · Monter en puissance</h3><ul>
+      <li>La <strong>Maîtrise de classe</strong> donne des bonus tous les 20 niveaux.</li>
+      <li>Dès qu'une <strong>glyphe</strong> est posée, chaque niveau du compte = 1 point de <strong>Paragon</strong>.</li>
+      <li>Les <strong>succès de monstres</strong> d'une zone ouvrent son donjon.</li></ul></div>
+    <div class="card"><h3>3 · Le contenu de fin</h3><ul>
+      <li><strong>Boss mondiaux</strong> : fragments, glyphes et gemmes à 100 %.</li>
+      <li><strong>Tourments</strong> : jusqu'à ×10 PV des monstres pour ×4,4 d'XP.</li>
+      <li><strong>Améliorations</strong> d'objets jusqu'au palier 10.</li></ul></div>
+  </div>
+  <div class="section-h" data-rail="Repères rapides">Repères rapides</div>
+  <div class="tbl-box"><table><thead><tr><th>Domaine</th><th>Règle</th><th>Où</th></tr></thead><tbody>
+    <tr><td><strong>Mode Héros</strong></td><td>Jusqu'à 3 personnages secondaires, inventaire commun, interfaces partagées.</td><td><button class="btn" onclick="openPage('perso')">Personnage</button></td></tr>
+    <tr><td><strong>Clefs de donjon</strong></td><td>Données par le succès des monstres de la zone, puis 100 % sur le boss.</td><td><button class="btn" onclick="openPage('donjons')">Donjons</button></td></tr>
+    <tr><td><strong>Glyphes</strong></td><td>Liées au compte, nécessaires au Paragon, Commune 1 → Mythique 200.</td><td><button class="btn" onclick="openPage('paragon')">Paragon</button></td></tr>
+    <tr><td><strong>Fragments de Glyphe</strong></td><td>Monnaie des boss mondiaux, dépensée chez Captain Amakna.</td><td><button class="btn" onclick="openPage('wb')">Boss mondiaux</button></td></tr>
+    <tr><td><strong>Retiré</strong></td><td>Multiplicateur de vitalité PvM, slot Pokémon, cosmétiques à stats, évolution des Dofus, gobelin en donjon.</td><td>—</td></tr>
+  </tbody></table></div>
+</section>
 
-    <!-- ACCUEIL -->
-    <section id="accueil" class="page active">
-      <div class="page-head">
-        <div>
-          <h1>Umbrys 3.7</h1>
-          <div class="sub">Synthèse technique du serveur — notes complètes dans <button class="btn" onclick="openPage('patch')">Patchs</button></div>
-        </div>
+<section id="classes" class="page">
+  <div class="page-head"><div><h1>Classes</h1><div class="sub">Deux nouvelles classes, des voies draconiques ouvertes à tous et une Maîtrise de classe pour chacun.</div></div></div>
+  <div class="subtabs">
+    <button class="subtab active" data-g="cl" data-s="cl-kazama" onclick="openSub('cl','cl-kazama')">Kazama</button>
+    <button class="subtab" data-g="cl" data-s="cl-bella" onclick="openSub('cl','cl-bella')">Bellaphone</button>
+    <button class="subtab" data-g="cl" data-s="cl-voies" onclick="openSub('cl','cl-voies')">Voies draconiques</button>
+    <button class="subtab" data-g="cl" data-s="cl-maitrise" onclick="openSub('cl','cl-maitrise')">Maîtrise de classe</button>
+  </div>
+
+  <div class="subpage active" id="cl-kazama" data-g="cl">
+    <div class="class-head">
+      <div class="class-card" style="--cc:rgba(255,138,106,.14)"><h2>Kazama</h2>
+        <div class="role"><span class="tag r-tag">Corps à corps</span><span class="tag o">Ressource : Rythme</span><span class="tag b">Maîtrise DPS + Tank</span></div>
+        <p>Les Kazamas ne jurent que par leurs poings. Bandages serrés et pieds bien ancrés, ils cherchent le contact et frappent vite et fort.
+        Chaque échange nourrit leur <strong>Rythme</strong>, une jauge de 10 points qui transforme un combattant solide en machine de guerre.</p>
+        <p style="margin-top:8px">Premier d'une série de trois nouvelles classes. Un Dofus dédié est offert à la création. Sa Maîtrise de classe cumule les bonus <strong>DPS et Tank</strong>.</p>
       </div>
+      <div class="card"><h3>Le Rythme (0 → 10)</h3>
+        <div class="meter"><span class="t1"></span><span class="t1"></span><span class="t1"></span><span class="t2"></span><span class="t2"></span><span class="t2"></span><span class="t2"></span><span class="t3"></span><span class="t3"></span><span class="t3"></span></div>
+        <ul>
+          <li><strong>Gain :</strong> +1 par sort de Kazama qui en génère (Jab, Direct, Garde Serrée…). Combo Infernal : +3.</li>
+          <li><strong>Perte :</strong> −3 en fin de tour si le Kazama n'a frappé personne.</li>
+          <li><strong>1 – 3 :</strong> +10 / 20 / 30 résistances fixes (tous éléments).</li>
+          <li><strong>4 – 7 :</strong> + dommages (10 → 40), retrait PA et PM (20 → 50).</li>
+          <li><strong>8 – 10 :</strong> + critique (10 → 30 %), dommages critiques (10 → 30), <strong>−1 PA</strong> sur tous les sorts.</li>
+        </ul></div>
+    </div>
+    <div class="grid g4">
+      <div class="card"><h3>Round Final · Knockout</h3><p>Dépensent les <strong>10 points</strong> de Rythme après la frappe, qui profite encore de tous les bonus.</p></div>
+      <div class="card"><h3>Soumission Totale</h3><p><strong>+4 dommages</strong> de base par point de Rythme possédé au lancer.</p></div>
+      <div class="card"><h3>Uppercut · Percuté</h3><p>Tout dommage de poussée pose l'état <strong>Percuté</strong> (2 tours). Uppercut inflige <strong>+50 %</strong> sur une cible percutée.</p></div>
+      <div class="card"><h3>Exécution</h3><p>Achève la cible si elle tombe à <strong>10 % de ses PV</strong> ou moins après les dommages.</p></div>
+    </div>
+    <div class="section-h" data-rail="Sorts du Kazama">Sorts du Kazama · 22 sorts et leurs variantes</div>
+    <div class="tbl-box"><table class="spells"><thead><tr><th class="c">Niv.</th><th>Sort</th><th class="c">PA</th><th class="c">Portée</th><th>Variante</th><th class="c">PA</th><th class="c">Portée</th></tr></thead><tbody><tr><td class="c lvl">1</td><td><div class="sp-name">Jab</div><div class="sp-desc">Le Kazama assène un coup de poing rapide et précis à son adversaire. Chaque frappe nourrit son Rythme et prépare ses prochains assauts.</div><div class="sp-tags"></div></td><td class="c mono">2</td><td class="c mono">2<br><span class="cd">3 / tour</span></td><td><div class="sp-name">Rafale</div><div class="sp-desc">Le Kazama déchaîne une succession de petits coups de poing à une vitesse fulgurante, ne laissant aucun répit à son adversaire.</div><div class="sp-tags"></div></td><td class="c mono">1</td><td class="c mono">1<br><span class="cd">5 / tour</span></td></tr><tr><td class="c lvl">1</td><td><div class="sp-name">Low Kick</div><div class="sp-desc">Le Kazama frappe violemment les jambes de son adversaire pour ralentir ses déplacements.</div><div class="sp-tags"></div></td><td class="c mono">3</td><td class="c mono">3<br><span class="cd">3 / tour</span></td><td><div class="sp-name">Fauchage</div><div class="sp-desc">Le Kazama concentre sa puissance dans un coup de Pied dévastateur qui balaie les jambes de son adversaire et entrave considérablement ses déplacements. Ne frappe pas les alliés.</div><div class="sp-tags"></div></td><td class="c mono">3</td><td class="c mono">2<br><span class="cd">1 / tour</span></td></tr><tr><td class="c lvl">1</td><td><div class="sp-name">Direct</div><div class="sp-desc">Le Kazama décoche un puissant direct chargé d'énergie, gagnant en assurance à chaque échange.</div><div class="sp-tags"></div></td><td class="c mono">3</td><td class="c mono">2<br><span class="cd">3 / tour</span></td><td><div class="sp-name">Direct Long</div><div class="sp-desc">Le Kazama allonge son bras et décoche un direct puissant capable d'atteindre ses adversaires à plus grande distance. Cette frappe nourrit davantage son Rythme.</div><div class="sp-tags"></div></td><td class="c mono">3</td><td class="c mono">6<br><span class="cd">2 / tour</span></td></tr><tr><td class="c lvl">1</td><td><div class="sp-name">Ceinture du Champion</div><div class="sp-desc">Le Kazama fait appel à l'esprit des Mishima. Sa puissance de mêlée et ses coups critiques sont renforcés.</div><div class="sp-tags"></div></td><td class="c mono">4</td><td class="c mono">Soi<br><span class="cd">relance 4 t.</span></td><td><div class="sp-name">Ceinture Légendaire</div><div class="sp-desc">Le Kazama fait appel à la puissance des plus grands champions. Pendant un court instant, ses frappes gagnent en puissance et ses coups critiques deviennent redoutables.</div><div class="sp-tags"></div></td><td class="c mono">4</td><td class="c mono">Soi<br><span class="cd">relance 4 t.</span></td></tr><tr><td class="c lvl">3</td><td><div class="sp-name">Garde Serrée</div><div class="sp-desc">Le Kazama resserre sa garde pour mieux encaisser les attaques adverses. Chaque coup reçu renforce son Rythme.</div><div class="sp-tags"></div></td><td class="c mono">3</td><td class="c mono">Soi<br><span class="cd">relance 3 t.</span></td><td><div class="sp-name">Garde Haute</div><div class="sp-desc">Le Kazama adopte une garde particulièrement solide, réduisant considérablement les dommages subis. Chaque attaque encaissée renforce son Rythme.</div><div class="sp-tags"></div></td><td class="c mono">4</td><td class="c mono">Soi<br><span class="cd">relance 3 t.</span></td></tr><tr><td class="c lvl">6</td><td><div class="sp-name">Coup de Genou</div><div class="sp-desc">Le Kazama percute son adversaire d'un puissant coup de genou et le repousse de plusieurs cases.</div><div class="sp-tags"></div></td><td class="c mono">4</td><td class="c mono">4<br><span class="cd">3 / tour</span></td><td><div class="sp-name">Genou Explosif</div><div class="sp-desc">Le Kazama concentre toute son énergie dans un coup de genou explosif qui projette violemment son adversaire à distance.</div><div class="sp-tags"></div></td><td class="c mono">5</td><td class="c mono">1<br><span class="cd">1 / tour</span></td></tr><tr><td class="c lvl">9</td><td><div class="sp-name">Uppercut</div><div class="sp-desc">Le Kazama déclenche un uppercut dévastateur. Un adversaire préalablement repoussé subit davantage de dommages.</div><div class="sp-tags"></div></td><td class="c mono">4</td><td class="c mono">1<br><span class="cd">2 / tour</span></td><td><div class="sp-name">Uppercut Étourdissant</div><div class="sp-desc">Le Kazama assène un uppercut dévastateur capable d'étourdir un adversaire préalablement repoussé.</div><div class="sp-tags"></div></td><td class="c mono">4</td><td class="c mono">2<br><span class="cd">2 / tour</span></td></tr><tr><td class="c lvl">13</td><td><div class="sp-name">Pas chassé</div><div class="sp-desc">Le Kazama effectue un déplacement vif et maîtrisé, améliorant sa mobilité et sa capacité à esquiver les entraves.</div><div class="sp-tags"></div></td><td class="c mono">2</td><td class="c mono">0–1<br><span class="cd">2 / tour</span></td><td><div class="sp-name">Esquive Totale</div><div class="sp-desc">Anticipe les mouvements de son adversaire et prépare une esquive parfaite, lui permettant de renvoyer la prochaine attaque subie.</div><div class="sp-tags"></div></td><td class="c mono">4</td><td class="c mono">Soi<br><span class="cd">relance 3 t.</span></td></tr><tr><td class="c lvl">17</td><td><div class="sp-name">Coude Tranchant</div><div class="sp-desc">Le Kazama saute sur la cible et assène un violent coup de coude qui ouvre une blessure infligeant des dommages Air sur la durée.</div><div class="sp-tags"><span class="el el-air">Air</span></div></td><td class="c mono">2</td><td class="c mono">7<br><span class="cd">3 / tour</span></td><td><div class="sp-name">Coude Sanglant</div><div class="sp-desc">Le Kazama frappe avec un coude particulièrement violent, provoquant un saignement intense. La technique est éprouvante et réduit sa propre mobilité.</div><div class="sp-tags"></div></td><td class="c mono">4</td><td class="c mono">2<br><span class="cd">relance 5 t.</span></td></tr><tr><td class="c lvl">22</td><td><div class="sp-name">Projection</div><div class="sp-desc">Le Kazama projette violemment son adversaire à distance.</div><div class="sp-tags"></div></td><td class="c mono">4</td><td class="c mono">3 <span class="po">PO mod.</span><br><span class="cd">4 / tour</span></td><td><div class="sp-name">Projection Dorsale</div><div class="sp-desc">Le Kazama saisit fermement son adversaire et le fait basculer par-dessus son épaule dans une projection brutale.</div><div class="sp-tags"></div></td><td class="c mono">3</td><td class="c mono">1<br><span class="cd">1 / tour</span></td></tr><tr><td class="c lvl">27</td><td><div class="sp-name">Clinch</div><div class="sp-desc">Le Kazama verrouille son adversaire dans une prise rapprochée. Aucun des deux combattants ne peut se déplacer pendant la prise.</div><div class="sp-tags"></div></td><td class="c mono">3</td><td class="c mono">1 <span class="po">PO mod.</span><br><span class="cd">2 / tour</span></td><td><div class="sp-name">Étranglement</div><div class="sp-desc">Le Kazama enferme son adversaire dans une prise de soumission dont il est difficile de s'extraire. La pression exercée inflige des dommages continus.</div><div class="sp-tags"></div></td><td class="c mono">3</td><td class="c mono">1<br><span class="cd">1 / tour</span></td></tr><tr><td class="c lvl">32</td><td><div class="sp-name">Enchaînement</div><div class="sp-desc">Le Kazama déchaîne cinq frappes élémentaires successives : Terre, Feu, Eau , Air et Meilleur Element.. Cet enchaînement fait considérablement monter son Rythme.</div><div class="sp-tags"><span class="el el-terre">Terre</span><span class="el el-feu">Feu</span><span class="el el-eau">Eau</span><span class="el el-air">Air</span><span class="el el-best">Meilleur élément</span></div></td><td class="c mono">5</td><td class="c mono">1<br><span class="cd">relance 4 t.</span></td><td><div class="sp-name">Combo Infernal</div><div class="sp-desc">Le Kazama déchaîne cinq frappes successives dans un enchaînement effréné. Chaque impact nourrit davantage son Rythme.</div><div class="sp-tags"></div></td><td class="c mono">5</td><td class="c mono">1<br><span class="cd">relance 1 t.</span></td></tr><tr><td class="c lvl">38</td><td><div class="sp-name">Contre-Attaque</div><div class="sp-desc">Le Kazama adopte une posture défensive et retourne les dommages subis contre ses adversaires. Chaque riposte nourrit son Rythme.</div><div class="sp-tags"></div></td><td class="c mono">3</td><td class="c mono">Soi<br><span class="cd">relance 4 t.</span></td><td><div class="sp-name">Riposte</div><div class="sp-desc">Le Kazama concentre toute son attention sur son adversaire et se prépare à lui retourner une partie de ses propres dommages.</div><div class="sp-tags"></div></td><td class="c mono">3</td><td class="c mono">Soi<br><span class="cd">relance 4 t.</span></td></tr><tr><td class="c lvl">44</td><td><div class="sp-name">Second Souffle</div><div class="sp-desc">Le Kazama reprend son souffle au cœur du combat, récupère une partie de ses PV.</div><div class="sp-tags"></div></td><td class="c mono">3</td><td class="c mono">Soi<br><span class="cd">relance 3 t.</span></td><td><div class="sp-name">Respiration Profonde</div><div class="sp-desc">Le Kazama reprend le contrôle de sa respiration, récupère une importante quantité de PV et retrouve suffisamment d'énergie pour intensifier son prochain assaut.</div><div class="sp-tags"></div></td><td class="c mono">4</td><td class="c mono">Soi<br><span class="cd">relance 1 t.</span></td></tr><tr><td class="c lvl">50</td><td><div class="sp-name">Coup Circulaire</div><div class="sp-desc">Le Kazama Fait une acrobatie sur lui-même et assène un coup qui frappe les adversaires proches avant de les repousser.</div><div class="sp-tags"></div></td><td class="c mono">5</td><td class="c mono">Soi<br><span class="cd">1 / tour</span></td><td><div class="sp-name">Tornade</div><div class="sp-desc">Le Kazama déclenche une véritable tornade de coups qui frappe tous les adversaires présents autour de lui.</div><div class="sp-tags"></div></td><td class="c mono">4</td><td class="c mono">Soi<br><span class="cd">1 / tour</span></td></tr><tr><td class="c lvl">56</td><td><div class="sp-name">Soumission</div><div class="sp-desc">Le Kazama libère toute son énergie accumulée dans une prise dévastatrice. Plus son Rythme est élevé, plus la prise est douloureuse.</div><div class="sp-tags"></div></td><td class="c mono">5</td><td class="c mono">0–1<br><span class="cd">1 / tour</span></td><td><div class="sp-name">Soumission Totale</div><div class="sp-desc">Le Kazama exploite son Rythme pour verrouiller son adversaire dans une prise implacable.</div><div class="sp-tags"></div></td><td class="c mono">5</td><td class="c mono">1<br><span class="cd">2 / tour</span></td></tr><tr><td class="c lvl">62</td><td><div class="sp-name">Cri de Guerre</div><div class="sp-desc">Le Kazama pousse un puissant cri de guerre qui galvanise son esprit combatif et augmente ses dommages de mêlée.</div><div class="sp-tags"></div></td><td class="c mono">3</td><td class="c mono">Soi<br><span class="cd">relance 4 t.</span></td><td><div class="sp-name">Cri du Champion</div><div class="sp-desc">Le Kazama pousse un rugissement digne des plus grands combattants de l'arène. Son cri galvanise ses alliés et renforce également leur puissance offensive.</div><div class="sp-tags"></div></td><td class="c mono">4</td><td class="c mono">Soi<br><span class="cd">relance 3 t.</span></td></tr><tr><td class="c lvl">69</td><td><div class="sp-name">Crochet Hargneux</div><div class="sp-desc">Le Kazama décoche un crochet brutal chargé de rage. Une partie des dommages infligés lui permet de récupérer des PV.</div><div class="sp-tags"></div></td><td class="c mono">3</td><td class="c mono">1<br><span class="cd">3 / tour</span></td><td><div class="sp-name">Crochet Vampirique</div><div class="sp-desc">Le Kazama décoche un crochet brutal qui lui permet d'absorber toute la vitalité retirée à son adversaire.</div><div class="sp-tags"></div></td><td class="c mono">4</td><td class="c mono">1<br><span class="cd">2 / tour</span></td></tr><tr><td class="c lvl">77</td><td><div class="sp-name">Balayage</div><div class="sp-desc">Le Kazama effectue un puissant coup de poing au sol qui frappe les adversaires dans sa ligne et entrave leurs déplacements.</div><div class="sp-tags"></div></td><td class="c mono">4</td><td class="c mono">2<br><span class="cd">2 / tour</span></td><td><div class="sp-name">Balayage Large</div><div class="sp-desc">Le Kazama effectue un balayage circulaire devant lui, menaçant plusieurs adversaires à la fois et perturbant leurs déplacements.</div><div class="sp-tags"></div></td><td class="c mono">5</td><td class="c mono">2<br><span class="cd">3 / tour</span></td></tr><tr><td class="c lvl">84</td><td><div class="sp-name">Genou Volant</div><div class="sp-desc">Le Kazama bondit vers son adversaire et lui assène un coup de genou dévastateur à l'atterrissage.</div><div class="sp-tags"></div></td><td class="c mono">4</td><td class="c mono">2–4<br><span class="cd">2 / tour</span></td><td><div class="sp-name">Pluie de Genoux</div><div class="sp-desc">Le Kazama enchaîne trois violents coups de genou dans une zone rapprochée, frappant tous les adversaires pris dans son assaut.</div><div class="sp-tags"></div></td><td class="c mono">4</td><td class="c mono">2<br><span class="cd">3 / tour</span></td></tr><tr><td class="c lvl">92</td><td><div class="sp-name">Coup de Grâce</div><div class="sp-desc">Le Kazama concentre toute sa puissance dans une frappe décisive. Lors du second lancer, les dégats sont considérablement augmentés.</div><div class="sp-tags"></div></td><td class="c mono">7</td><td class="c mono">3<br><span class="cd">relance 4 t.</span></td><td><div class="sp-name">Exécution</div><div class="sp-desc">Le Kazama repère la moindre faiblesse de son adversaire et prépare une frappe impitoyable. Une cible suffisamment affaiblie au seuil de 10% de ses points de vie sera One shot.</div><div class="sp-tags"></div></td><td class="c mono">6</td><td class="c mono">2 <span class="po">PO mod.</span><br><span class="cd">2 / tour</span></td></tr><tr><td class="c lvl">100</td><td><div class="sp-name">Round Final</div><div class="sp-desc">Le Kazama entre dans le dernier round et dépense tout son Rythme pour déchaîner cinq frappes.</div><div class="sp-tags"></div></td><td class="c mono">5</td><td class="c mono">1<br><span class="cd">relance 6 t.</span></td><td><div class="sp-name">Knockout</div><div class="sp-desc">Le Kazama concentre ses dix points de Rythme dans un unique coup surpuissant. Une frappe légendaire capable de mettre son adversaire hors combat.</div><div class="sp-tags"></div></td><td class="c mono">8</td><td class="c mono">1<br><span class="cd">1 / tour</span></td></tr></tbody></table></div>
+  </div>
 
-      <div class="stats">
-        <div class="stat" onclick="openPage('classes')"><div class="k">Classes</div><div class="v">2 nouvelles</div><div class="d">Kazama · Bellaphone</div></div>
-        <div class="stat" onclick="openPage('paragon')"><div class="k">Paragon</div><div class="v">320 niv.</div><div class="d">8 nœuds · 4 raretés</div></div>
-        <div class="stat" onclick="openPage('difficulte')"><div class="k">Difficultés</div><div class="v">18 modes</div><div class="d">Normal → Tourment XVI</div></div>
-        <div class="stat" onclick="openPage('wb')"><div class="k">World Boss</div><div class="v">4 / heure</div><div class="d">15 min · 100% / joueur</div></div>
+  <div class="subpage" id="cl-bella" data-g="cl">
+    <div class="class-head">
+      <div class="class-card" style="--cc:rgba(197,143,255,.15)"><h2>Bellaphone</h2>
+        <div class="role"><span class="tag p">Aura</span><span class="tag o">Placement</span><span class="tag r-tag">Maîtrise DPS</span></div>
+        <p>Envoyés des Dragons Primordiaux, les Bellaphones sont bénis par les auras héritées des lignées draconiques. Ils galvanisent ceux qui
+        les suivent… et précipitent la défaite des ennemis trop pressants. La Source qui les a vus naître est le berceau de la vie.</p>
+        <p style="margin-top:8px">Tout le kit tourne autour de la <strong>Bellaura</strong> : presque chaque sort gagne un effet supplémentaire si la cible s'y trouve.</p>
       </div>
+      <div class="card"><h3>La Bellaura</h3><ul>
+        <li>Aura en <strong>cercle de taille 2</strong> centrée sur son porteur, visible au sol pendant tout le combat.</li>
+        <li>Taille modulable de <strong>1 à 3</strong> (Expiration, Inspiration, Ziggourat, Brasier…), retour à la taille initiale au tour suivant.</li>
+        <li><strong>Lancée automatiquement</strong> au début du combat, même hors de la barre de sorts.</li>
+        <li>Peut être <strong>transférée</strong> à une autre entité (Discorde, Concorde) ou étendue à tout le terrain (Extension du Territoire).</li>
+        <li>N'affecte pas les autres Bellaphones alliés de la même lignée.</li></ul></div>
+    </div>
+    <div class="section-h" data-rail="Sorts du Bellaphone">Sorts du Bellaphone · 22 sorts et leurs variantes</div>
+    <div class="tbl-box"><table class="spells"><thead><tr><th class="c">Niv.</th><th>Sort</th><th class="c">PA</th><th class="c">Portée</th><th>Variante</th><th class="c">PA</th><th class="c">Portée</th></tr></thead><tbody><tr><td class="c lvl">1</td><td><div class="sp-name">Zéphyr</div><div class="sp-desc">Occasionne des dommages Air aux ennemis ou applique un bouclier sur l'allié ciblé. Applique également un bouclier sur le lanceur si la cible est dans la Bellaura.</div><div class="sp-tags"><span class="el el-air">Air</span></div></td><td class="c mono">2</td><td class="c mono">0–8<br><span class="cd">4 / tour</span></td><td><div class="sp-name">Tertre Enseveli</div><div class="sp-desc">Vole de la vie dans l'élément Terre à tous les ennemis dans la Bellaura et attire les cibles sur la bordure intérieure. Les dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées. Le coût en PA dépend de la taille de la Bellaura : 2 / 3 / 4 PA. Réduit la taille de la Bellaura pour le tour en cours.</div><div class="sp-tags"><span class="el el-terre">Terre</span></div></td><td class="c mono">3</td><td class="c mono">Soi<br><span class="cd">2 / tour</span></td></tr><tr><td class="c lvl">1</td><td><div class="sp-name">Réminiscence</div><div class="sp-desc">Téléporte la cible à sa position précédente, occasionne des dommages Terre aux ennemis ou augmente les PA de l'allié ciblé. Augmente également les PA du lanceur si la cible est dans la Bellaura.</div><div class="sp-tags"><span class="el el-terre">Terre</span></div></td><td class="c mono">3</td><td class="c mono">0–6<br><span class="cd">3 / tour</span></td><td><div class="sp-name">Barkhane</div><div class="sp-desc">Applique un bouclier sur les alliés, occasionne des dommages Air aux ennemis et repousse les cibles en zone. La taille de la zone dépend de celle de la Bellaura. Augmente la taille de la Bellaura pour le tour en cours.</div><div class="sp-tags"><span class="el el-air">Air</span></div></td><td class="c mono">4</td><td class="c mono">4<br><span class="cd">2 / tour</span></td></tr><tr><td class="c lvl">1</td><td><div class="sp-name">Chant des Sirènes</div><div class="sp-desc">Occasionne des dommages Eau aux ennemis et applique des effets sur la cible : • Repousse la cible si elle est dans la Bellaura. • Attire la cible si elle est hors de la Bellaura.</div><div class="sp-tags"><span class="el el-eau">Eau</span></div></td><td class="c mono">3</td><td class="c mono">9<br><span class="cd">3 / tour</span></td><td><div class="sp-name">Pyrolyse</div><div class="sp-desc">Vole de la vie dans l'élément Feu à tous les ennemis dans la Bellaura. Les dommages de zone ne sont pas dégressifs et affectent également les entités portées. Plus la taille de la Bellaura est petite, plus les dommages sont importants.</div><div class="sp-tags"><span class="el el-feu">Feu</span></div></td><td class="c mono">3</td><td class="c mono">Soi<br><span class="cd">2 / tour</span></td></tr><tr><td class="c lvl">1</td><td><div class="sp-name">Feu Sacré</div><div class="sp-desc">Occasionne des dommages Feu aux ennemis ou augmente la Puissance de l'allié ciblé. Augmente également la Puissance du lanceur si la cible est dans la Bellaura.</div><div class="sp-tags"><span class="el el-feu">Feu</span></div></td><td class="c mono">2</td><td class="c mono">6<br><span class="cd">3 / tour</span></td><td><div class="sp-name">Jusant</div><div class="sp-desc">Occasionne des dommages Eau à tous les ennemis et repousse toutes les cibles depuis le centre dans la Bellaura. Les dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées. Augmente la taille de la Bellaura pour le tour en cours.</div><div class="sp-tags"><span class="el el-eau">Eau</span></div></td><td class="c mono">4</td><td class="c mono">Soi<br><span class="cd">1 / tour</span></td></tr><tr><td class="c lvl">5</td><td><div class="sp-name">Feu Blanc</div><div class="sp-desc">Soigne la cible dans le meilleur élément du lanceur. Soigne de nouveau la cible au tour suivant si elle était initialement dans la Bellaura.</div><div class="sp-tags"><span class="el el-best">Meilleur élément</span></div></td><td class="c mono">2</td><td class="c mono">0–6 <span class="po">PO mod.</span><br><span class="cd">3 / tour</span></td><td><div class="sp-name">Puits des Âmes</div><div class="sp-desc">Téléporte les alliés en zone sur les premières cases disponibles dans la Bellaura. N'affecte pas le porteur de la Bellaura et les entités Enracinées ou Indéplaçables. La taille de la zone dépend de celle de la Bellaura.</div><div class="sp-tags"></div></td><td class="c mono">3</td><td class="c mono">5<br><span class="cd">relance 3 t.</span></td></tr><tr><td class="c lvl">10</td><td><div class="sp-name">Feu Noir</div><div class="sp-desc">Applique un poison de fin de tour volant de la vie dans le meilleur élément du lanceur. Vole également de la vie dans le meilleur élément du lanceur si la cible est dans la Bellaura.</div><div class="sp-tags"><span class="el el-best">Meilleur élément</span></div></td><td class="c mono">2</td><td class="c mono">6<br><span class="cd">3 / tour</span></td><td><div class="sp-name">Colonne de Lumière</div><div class="sp-desc">Téléporte tous les alliés dans la Bellaura vers la zone ciblée. La téléportation s'effectue sur les premières cases disponibles dans le sens horaire en conservant la distance avec le centre de la Bellaura. N'affecte pas les entités Enracinées ou Indéplaçables. La taille de la zone dépend de celle de la Bellaura.</div><div class="sp-tags"></div></td><td class="c mono">4</td><td class="c mono">2–4<br><span class="cd">relance 3 t.</span></td></tr><tr><td class="c lvl">15</td><td><div class="sp-name">Discorde</div><div class="sp-desc">Éloigne le lanceur de la cible et lui transfère la Bellaura. La Bellaura retourne vers le lanceur au tour suivant ou si la cible meurt.</div><div class="sp-tags"></div></td><td class="c mono">1</td><td class="c mono">6<br><span class="cd">relance 2 t.</span></td><td><div class="sp-name">Ovation</div><div class="sp-desc">Applique les effets de la Bellaura sur son porteur pour chaque entité à l'intérieur.</div><div class="sp-tags"></div></td><td class="c mono">2</td><td class="c mono">Soi<br><span class="cd">relance 4 t.</span></td></tr><tr><td class="c lvl">20</td><td><div class="sp-name">Sirocco</div><div class="sp-desc">Rapproche le lanceur vers la cible et vole de la vie dans l'élément Air aux ennemis.</div><div class="sp-tags"><span class="el el-air">Air</span></div></td><td class="c mono">3</td><td class="c mono">4<br><span class="cd">3 / tour</span></td><td><div class="sp-name">Ziggourat</div><div class="sp-desc">Occasionne des dommages Terre à tous les ennemis dans la Bellaura et repousse les cibles sur la bordure intérieure. Les dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées. Le coût en PA dépend de la taille de la Bellaura : 2 / 3 / 4 PA. Augmente la taille de la Bellaura pour le tour en cours.</div><div class="sp-tags"><span class="el el-terre">Terre</span></div></td><td class="c mono">3</td><td class="c mono">Soi<br><span class="cd">2 / tour</span></td></tr><tr><td class="c lvl">25</td><td><div class="sp-name">Foulée Rubiconde</div><div class="sp-desc">Téléporte le lanceur sur la case ciblée et vole de la vie dans l'élément Feu aux ennemis en zone. La portée minimale et la portée maximale du sort dépendent de la taille de la Bellaura.</div><div class="sp-tags"><span class="el el-feu">Feu</span></div></td><td class="c mono">3</td><td class="c mono">3–4<br><span class="cd">1 / tour</span></td><td><div class="sp-name">Queue de Poisson</div><div class="sp-desc">Téléporte le lanceur symétriquement par rapport à la cible, occasionne des dommages Eau aux ennemis et soigne le lanceur. La portée maximale du sort dépend de la taille de la Bellaura.</div><div class="sp-tags"><span class="el el-eau">Eau</span></div></td><td class="c mono">3</td><td class="c mono">2<br><span class="cd">2 / tour</span></td></tr><tr><td class="c lvl">30</td><td><div class="sp-name">Plongeon</div><div class="sp-desc">Échange de position avec la cible et occasionne des dommages Eau aux ennemis ou soigne les alliés. La portée maximale du sort dépend de la taille de la Bellaura.</div><div class="sp-tags"><span class="el el-eau">Eau</span></div></td><td class="c mono">3</td><td class="c mono">2<br><span class="cd">3 / tour</span></td><td><div class="sp-name">Poing du Dragon</div><div class="sp-desc">Téléporte le lanceur sur la case ciblée et occasionne des dommages Feu aux ennemis en zone. La taille de la zone dépend de celle de la Bellaura.</div><div class="sp-tags"><span class="el el-feu">Feu</span></div></td><td class="c mono">4</td><td class="c mono">3<br><span class="cd">1 / tour</span></td></tr><tr><td class="c lvl">35</td><td><div class="sp-name">Djebel</div><div class="sp-desc">Occasionne des dommages Terre aux ennemis, leur retire des PA et attire les cibles vers le centre en zone.</div><div class="sp-tags"><span class="el el-terre">Terre</span></div></td><td class="c mono">2</td><td class="c mono">0–5<br><span class="cd">2 / tour</span></td><td><div class="sp-name">Horion</div><div class="sp-desc">Téléporte le lanceur sur la case ciblée, occasionne des dommages Air aux ennemis et attire les cibles jusqu'au centre en zone. L'attirance n'affecte pas le lanceur.</div><div class="sp-tags"><span class="el el-air">Air</span></div></td><td class="c mono">4</td><td class="c mono">4<br><span class="cd">1 / tour</span></td></tr><tr><td class="c lvl">40</td><td><div class="sp-name">Chant Funèbre</div><div class="sp-desc">Érode les ennemis et attire les cibles vers la case ciblée en zone.</div><div class="sp-tags"></div></td><td class="c mono">2</td><td class="c mono">4<br><span class="cd">1 / tour</span></td><td><div class="sp-name">Chant Majestueux</div><div class="sp-desc">Réduit la durée des effets sur les alliés et augmente leurs résistances en zone.</div><div class="sp-tags"></div></td><td class="c mono">2</td><td class="c mono">Soi<br><span class="cd">relance 2 t.</span></td></tr><tr><td class="c lvl">45</td><td><div class="sp-name">Expiration</div><div class="sp-desc">Augmente la taille de la Bellaura. La Bellaura reprend sa taille initiale au tour suivant.</div><div class="sp-tags"></div></td><td class="c mono">1</td><td class="c mono">Soi<br><span class="cd">1 / tour</span></td><td><div class="sp-name">Recueillement</div><div class="sp-desc">Soigne le lanceur et réduit la taille de sa Bellaura. Plus la taille initiale de la Bellaura est grande, plus les soins sont importants. La Bellaura reprend sa taille initiale au tour suivant.</div><div class="sp-tags"></div></td><td class="c mono">1</td><td class="c mono">Soi<br><span class="cd">1 / tour</span></td></tr><tr><td class="c lvl">50</td><td><div class="sp-name">Lance Azur</div><div class="sp-desc">Occasionne des dommages Eau aux ennemis en zone. Occasionne des dommages Eau supplémentaires aux ennemis à la fois dans la zone d'effet et dans la Bellaura.</div><div class="sp-tags"><span class="el el-eau">Eau</span></div></td><td class="c mono">3</td><td class="c mono">6<br><span class="cd">2 / tour</span></td><td><div class="sp-name">Brasier</div><div class="sp-desc">Augmente la Puissance du lanceur pour chaque entité dans la Bellaura et occasionne des dommages Feu aux ennemis en zone. Réduit la taille de la Bellaura pour le tour en cours.</div><div class="sp-tags"><span class="el el-feu">Feu</span></div></td><td class="c mono">4</td><td class="c mono">0–6<br><span class="cd">1 / tour</span></td></tr><tr><td class="c lvl">55</td><td><div class="sp-name">Lames de Vent</div><div class="sp-desc">Occasionne des dommages Air aux ennemis en zone. Téléporte également les cibles à la fois dans la zone d'effet et dans la Bellaura symétriquement par rapport au centre. N'affecte pas directement le lanceur.</div><div class="sp-tags"><span class="el el-air">Air</span></div></td><td class="c mono">3</td><td class="c mono">0–3<br><span class="cd">2 / tour</span></td><td><div class="sp-name">Frappe du Dragon</div><div class="sp-desc">Applique des effets sur les cibles et occasionne des dommages Terre aux ennemis en zone : • Téléporte les cibles symétriquement par rapport au lanceur si elles sont dans la Bellaura. • Attire les cibles si elles sont hors de la Bellaura.</div><div class="sp-tags"><span class="el el-terre">Terre</span></div></td><td class="c mono">4</td><td class="c mono">4<br><span class="cd">2 / tour</span></td></tr><tr><td class="c lvl">60</td><td><div class="sp-name">Hache d'Ambre</div><div class="sp-desc">Occasionne des dommages Terre aux ennemis en zone. Retire également des PA aux ennemis à la fois dans la zone d'effet et dans la Bellaura.</div><div class="sp-tags"><span class="el el-terre">Terre</span></div></td><td class="c mono">5</td><td class="c mono">0–3<br><span class="cd">1 / tour</span></td><td><div class="sp-name">Khamsin</div><div class="sp-desc">Applique un bouclier sur le lanceur et occasionne des dommages Air aux ennemis, ou applique un bouclier sur l'allié ciblé. Rebondit une fois sur l'entité la plus proche dans un cercle de taille 2. Le rebond continue si l'entité touchée est dans la Bellaura, et n'affecte pas le lanceur.</div><div class="sp-tags"><span class="el el-air">Air</span></div></td><td class="c mono">4</td><td class="c mono">5<br><span class="cd">1 / tour</span></td></tr><tr><td class="c lvl">65</td><td><div class="sp-name">Marteau Brasillant</div><div class="sp-desc">Occasionne des dommages Feu aux ennemis en zone. Réduit également les soins reçus par les ennemis à la fois dans la zone d'effet et dans la Bellaura. Augmente la taille de la Bellaura pour le tour en cours.</div><div class="sp-tags"><span class="el el-feu">Feu</span></div></td><td class="c mono">4</td><td class="c mono">0–2<br><span class="cd">1 / tour</span></td><td><div class="sp-name">Trombe Marine</div><div class="sp-desc">Téléporte toutes les cibles symétriquement par rapport au centre et occasionne des dommages Eau à tous les ennemis dans la Bellaura. Les dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées.</div><div class="sp-tags"><span class="el el-eau">Eau</span></div></td><td class="c mono">4</td><td class="c mono">Soi<br><span class="cd">1 / tour</span></td></tr><tr><td class="c lvl">70</td><td><div class="sp-name">Chœur Cristallin</div><div class="sp-desc">Soigne les alliés et occasionne des dommages aux ennemis dans le meilleur élément du lanceur en zone. Les soins sont augmentés pour chaque ennemi dans la Bellaura, et les dommages pour chaque allié, avant d'être appliqués.</div><div class="sp-tags"><span class="el el-best">Meilleur élément</span></div></td><td class="c mono">4</td><td class="c mono">0–6 <span class="po">PO mod.</span><br><span class="cd">relance 2 t.</span></td><td><div class="sp-name">Funérailles</div><div class="sp-desc">Occasionne des dommages dans le meilleur élément du lanceur. Les dommages sont plus importants si la cible est le seul ennemi dans la Bellaura.</div><div class="sp-tags"><span class="el el-best">Meilleur élément</span></div></td><td class="c mono">4</td><td class="c mono">5<br><span class="cd">relance 2 t.</span></td></tr><tr><td class="c lvl">75</td><td><div class="sp-name">Inspiration</div><div class="sp-desc">Augmente la Puissance du lanceur et réduit la taille de sa Bellaura. Plus la taille initiale de la Bellaura est grande, plus le bonus est important. La Bellaura reprend sa taille initiale au tour suivant.</div><div class="sp-tags"></div></td><td class="c mono">1</td><td class="c mono">Soi<br><span class="cd">1 / tour</span></td><td><div class="sp-name">Concorde</div><div class="sp-desc">Rapproche le lanceur vers la cible et lui transfère la Bellaura. La Bellaura retourne vers le lanceur au tour suivant ou si la cible meurt.</div><div class="sp-tags"></div></td><td class="c mono">1</td><td class="c mono">6<br><span class="cd">relance 2 t.</span></td></tr><tr><td class="c lvl">80</td><td><div class="sp-name">Épée Opaline</div><div class="sp-desc">Occasionne des dommages Neutre aux ennemis selon la vie restante du lanceur en zone. Repousse également les cibles à la fois dans la zone d'effet et dans la Bellaura.</div><div class="sp-tags"><span class="el el-neutre">Neutre</span></div></td><td class="c mono">4</td><td class="c mono">3<br><span class="cd">relance 2 t.</span></td><td><div class="sp-name">Sérénade</div><div class="sp-desc">Force la cible à suivre le lanceur immédiatement et lorsqu'il utilise ses PM. Les effets sont retirés si le lanceur ou la cible sont déplacés.</div><div class="sp-tags"></div></td><td class="c mono">2</td><td class="c mono">6<br><span class="cd">relance 4 t.</span></td></tr><tr><td class="c lvl">85</td><td><div class="sp-name">Faux Ténébreuse</div><div class="sp-desc">Occasionne des dommages Neutre aux ennemis selon leur vie érodée en zone. Réduit également la durée des effets sur les ennemis à la fois dans la zone d'effet et dans la Bellaura.</div><div class="sp-tags"><span class="el el-neutre">Neutre</span></div></td><td class="c mono">4</td><td class="c mono">0–3<br><span class="cd">relance 2 t.</span></td><td><div class="sp-name">Aubade</div><div class="sp-desc">Applique l'état Aubade sur le lanceur : • Repousse les ennemis qui entrent dans la Bellaura. Les effets peuvent être déclenchés 2 fois par ennemi par tour.</div><div class="sp-tags"></div></td><td class="c mono">3</td><td class="c mono">Soi<br><span class="cd">relance 4 t.</span></td></tr><tr><td class="c lvl">90</td><td><div class="sp-name">Extension du Territoire</div><div class="sp-desc">Étend la Bellaura sur tout le terrain. La Bellaura reprend sa taille initiale au tour suivant.</div><div class="sp-tags"></div></td><td class="c mono">3</td><td class="c mono">Soi<br><span class="cd">relance 5 t.</span></td><td><div class="sp-name">Ouroboros</div><div class="sp-desc">Réduit la durée des effets sur toutes les entités dans la Bellaura et la désactive. Applique également un seuil de vie sur le lanceur : • Lorsque ce seuil est atteint, les effets du sort sont retirés pour augmenter la Vitalité du lanceur. • La moitié de ce bonus se dissipe plus tôt.</div><div class="sp-tags"></div></td><td class="c mono">4</td><td class="c mono">Soi<br><span class="cd">relance 8 t.</span></td></tr></tbody></table></div>
+  </div>
 
-      <div class="section-h" data-rail="Repères rapides">Informations rapides</div>
-      <div class="tbl-box">
-        <table>
-          <thead>
-            <tr><th>Domaine</th><th>État 3.7</th><th>Point clé</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>Départ</strong></td><td>Niveau 1.</td><td>Panoplie aventurier offert à la création.</td></tr>
-            <tr><td><strong>Mode Héros</strong></td><td>3 Héros Max</td><td>Inventaire partagé, Interface adapté.</td></tr>
-            <tr><td><strong>Équipement</strong></td><td>Tier 10 + FM</td><td>Nécessaire pour venir à bout du dernier <button class="btn" onclick="openPage('difficulte')">Tourment</button> !</td></tr>
-            <tr><td><strong>Maîtrise</strong></td><td>Bonus Personnage</td><td>Système qui donne des stats tout les 20 niveaux.</td></tr>
-            <tr><td><strong>Retiré</strong></td><td>Nettoyage</td><td>Multiplicateur vita PvM, slot pokémon, cosmétiques à stats, évolution Dofus, gobelin donjon.</td></tr>
-          </tbody>
-        </table>
+  <div class="subpage" id="cl-voies" data-g="cl">
+    <div class="callout purple"><strong>Ouvert à toutes les classes.</strong> Chaque personnage suit une voie draconique, choisie à la création et modifiable hors combat.
+    Changer de voie conserve l'expérience de lignée. Sa Bellaura est lancée automatiquement en début de combat.</div>
+    <div class="section-h" data-rail="Les 6 voies">Les six voies</div>
+    <div class="lin-grid"><div class="lin" style="--lc:#8fa06a"><div class="lin-h"><span class="lin-dot"></span><b>Aerafal</b></div><div class="lin-k">Niv. 1 · Bellaura Émeraude</div><p>Applique une aura sur le lanceur qui applique un bouclier sur les alliés à la fin de leur tour, et érode les ennemis en zone. Affecte également les entités portées, mais n'affecte pas les autres Bellaphones alliés de même lignée. La zone de base de cette aura est un cercle de taille 2. Sa taille peut être réduite jusqu'à 1 ou être augmentée jusqu'à 3.</p><div class="lin-k">Niv. 2 → 6 · Pic des Tempêtes</div><p>Applique un bouclier et l'état Pic des Tempêtes sur tous les alliés et occasionne des dommages dans le meilleur élément du lanceur à tous les ennemis dans la Bellaura : • Renvoie une partie des dommages subis par la cible à son attaquant. Les dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées.</p></div><div class="lin" style="--lc:#d0575a"><div class="lin-h"><span class="lin-dot"></span><b>Ignemikhal</b></div><div class="lin-k">Niv. 1 · Bellaura Pourpre</div><p>Applique une aura sur le lanceur qui augmente la Puissance des alliés et réduit les soins reçus par les ennemis en zone. Affecte également les entités portées, mais n'affecte pas les autres Bellaphones alliés de même lignée. La zone de base de cette aura est un cercle de taille 2. Sa taille peut être réduite jusqu'à 1 ou être augmentée jusqu'à 3.</p><div class="lin-k">Niv. 2 → 6 · Creuset Écarlate</div><p>Occasionne des dommages dans le meilleur élément du lanceur à tous les ennemis dans la Bellaura, réduit les soins qu'ils reçoivent et leur applique l'état Creuset Écarlate : • Occasionne des dommages dans le meilleur élément du lanceur à la cible lorsqu'elle utilise des PA. Les dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées.</p></div><div class="lin" style="--lc:#1fc3c8"><div class="lin-h"><span class="lin-dot"></span><b>Aguabrial</b></div><div class="lin-k">Niv. 1 · Bellaura Turquoise</div><p>Applique une aura sur le lanceur qui augmente les Critiques des alliés et soigne les alliés qui attaquent les ennemis à l'intérieur en zone. Affecte également les entités portées, mais n'affecte pas les autres Bellaphones alliés de même lignée. La zone de base de cette aura est un cercle de taille 2. Sa taille peut être réduite jusqu'à 1 ou être augmentée jusqu'à 3.</p><div class="lin-k">Niv. 2 → 6 · Cité Engloutie</div><p>Applique l'état Cité Engloutie, occasionne des dommages dans le meilleur élément du lanceur et minimise les effets aléatoires de tous les ennemis dans la Bellaura : • Soigne tous les alliés du lanceur dans la Bellaura lorsque la cible est attaquée. Les dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées.</p></div><div class="lin" style="--lc:#d4a646"><div class="lin-h"><span class="lin-dot"></span><b>Terrakourial</b></div><div class="lin-k">Niv. 1 · Bellaura Ocre</div><p>Applique une aura sur le lanceur qui augmente les PA des alliés et retire de la Fuite aux ennemis en zone. Affecte également les entités portées, mais n'affecte pas les autres Bellaphones alliés de même lignée. La zone de base de cette aura est un cercle de taille 2. Sa taille peut être réduite jusqu'à 1 ou être augmentée jusqu'à 3.</p><div class="lin-k">Niv. 2 → 6 · Piliers de la Terre</div><p>Occasionne des dommages dans le meilleur élément du lanceur à tous les ennemis dans la Bellaura. Les dommages de zone ne sont pas dégressifs et affectent également les entités portées. Invoque également des Piliers statiques au contact de chaque entité dans la Bellaura. Les piliers occasionnent des dommages Terre selon leur vie restante aux ennemis en zone et sont détruits au tour suivant.</p></div><div class="lin" style="--lc:#caedd9"><div class="lin-h"><span class="lin-dot"></span><b>Dardondakal</b></div><div class="lin-k">Niv. 1 · Bellaura Ivoire</div><p>Applique une aura sur le lanceur qui augmente les résistances des alliés et retire de la Portée aux ennemis en zone. Affecte également les entités portées, mais n'affecte pas les autres Bellaphones alliés de même lignée. La zone de base de cette aura est un cercle de taille 2. Sa taille peut être réduite jusqu'à 1 ou être augmentée jusqu'à 3.</p><div class="lin-k">Niv. 2 → 6 · Tour d'Ivoire</div><p>Soigne tous les alliés dans la Bellaura dans le meilleur élément du lanceur et augmente leur résistance à distance. Les soins de zone ne sont pas dégressifs et les effets affectent également les entités portées. Applique également l'état Tour d'Ivoire sur le lanceur : • Occasionne des dommages aux ennemis du lanceur qui entrent dans sa Bellaura dans son meilleur élément. • Les dommages ne peuvent être déclenchés qu'une seule fois par ennemi par tour.</p></div><div class="lin" style="--lc:#9a94a0"><div class="lin-h"><span class="lin-dot"></span><b>Grougalorasalar</b></div><div class="lin-k">Niv. 1 · Bellaura Ébène</div><p>Applique une aura sur le lanceur qui augmente la Fuite des alliés et les dommages subis par les ennemis en zone. Affecte également les entités portées, mais n'affecte pas les autres Bellaphones alliés de même lignée. La zone de base de cette aura est un cercle de taille 2. Sa taille peut être réduite jusqu'à 1 ou être augmentée jusqu'à 3.</p><div class="lin-k">Niv. 2 → 6 · Royaume des Ombres</div><p>Occasionne des dommages dans le meilleur élément du lanceur à tous les ennemis et rend tous les alliés invisibles dans la Bellaura. Les dommages de zone ne sont pas dégressifs et les effets affectent également les entités portées. Applique également l'état Royaume des Ombres sur le lanceur : • Occasionne des dommages aux ennemis du lanceur qui sortent de sa Bellaura dans son meilleur élément. • Les dommages ne peuvent être déclenchés qu'une seule fois par ennemi par tour.</p></div></div>
+    <div class="section-h" data-rail="Progression de lignée">Progression de lignée</div>
+    <p class="lead">L'expérience de lignée progresse avec toute l'expérience gagnée par le personnage.</p>
+    <div class="tbl-box" style="max-width:760px"><table><thead><tr><th class="c">Niveau</th><th class="r">XP de lignée</th><th>Débloque</th></tr></thead><tbody><tr><td class="c mono">1</td><td class="r mono">0</td><td>Bellaura de la voie</td></tr><tr><td class="c mono">2</td><td class="r mono">253 073</td><td>Sort de la voie, grade 1</td></tr><tr><td class="c mono">3</td><td class="r mono">4 049 173</td><td>Sort de la voie, grade 2</td></tr><tr><td class="c mono">4</td><td class="r mono">20 498 937</td><td>Sort de la voie, grade 3</td></tr><tr><td class="c mono">5</td><td class="r mono">64 786 764</td><td>Sort de la voie, grade 4</td></tr><tr><td class="c mono">6</td><td class="r mono">158 170 810</td><td>Sort de la voie, grade 5</td></tr></tbody></table></div>
+  </div>
+
+  <div class="subpage" id="cl-maitrise" data-g="cl">
+    <p class="lead">Un bonus à chaque palier de 20 niveaux (rangs 1 à 10), puis un rang 11 au niveau 201. Les paliers se <strong>cumulent</strong>.
+    La Maîtrise apparaît dans la fenêtre <strong>Altérations</strong>.</p>
+    <div class="grid g4">
+      <div class="card"><h3>DPS</h3><p>Iop, Crâ, Sram, Ouginak, Roublard, Ecaflip, Huppermage, Bellaphone</p></div>
+      <div class="card"><h3>Soutien</h3><p>Eniripsa, Osamodas, Enutrof, Steamer, Pandawa, Eliotrope, Sadida, Xélor</p></div>
+      <div class="card"><h3>Tank</h3><p>Féca, Sacrieur, Zobal, Forgelance</p></div>
+      <div class="card"><h3>Kazama</h3><p>Unique : <strong>DPS et Tank additionnés</strong> à chaque palier.</p></div>
+    </div>
+    <div class="section-h" data-rail="Bonus par palier">Bonus par palier</div>
+    <div class="tbl-box"><table><thead><tr><th class="c">Niveau</th><th>DPS</th><th>Soutien</th><th>Tank</th></tr></thead><tbody><tr><td class="c lvl">20</td><td>+5 % Force / Intelligence / Chance / Agilité</td><td>+5 % Force / Intelligence / Chance / Agilité</td><td>+5 % Force / Intelligence / Chance / Agilité</td></tr><tr><td class="c lvl">40</td><td>+10 Dommages</td><td>+1 Invocation</td><td>+100 Vitalité</td></tr><tr><td class="c lvl">60</td><td>+5 % Critique</td><td>+10 Soins</td><td>+15 Résistances fixes (tous éléments)</td></tr><tr><td class="c lvl">80</td><td>+100 Puissance</td><td>+100 Prospection</td><td>+100 Renvoi de dommages</td></tr><tr><td class="c lvl">100</td><td>+10 % Dommages finaux</td><td>+10 % Dommages aux sorts</td><td>+10 % Résistances mêlée et distance</td></tr><tr><td class="c lvl">120</td><td>+10 % Force / Intelligence / Chance / Agilité</td><td>+10 % Force / Intelligence / Chance / Agilité</td><td>+10 % Force / Intelligence / Chance / Agilité</td></tr><tr><td class="c lvl">140</td><td>+20 Dommages</td><td>+2 Invocations</td><td>+200 Vitalité</td></tr><tr><td class="c lvl">160</td><td>+10 % Critique</td><td>+20 Soins</td><td>+30 Résistances fixes (tous éléments)</td></tr><tr><td class="c lvl">180</td><td>+200 Puissance</td><td>+200 Prospection</td><td>+200 Renvoi de dommages</td></tr><tr><td class="c lvl">200</td><td>+25 % Force / Intelligence / Chance / Agilité</td><td>+15 % Force / Intelligence / Chance / Agilité</td><td>+20 % Vitalité (équipement)</td></tr><tr><td class="c lvl">201</td><td>+5 % Dommages aux sorts, mêlée et distance</td><td>+5 % Dommages aux sorts, mêlée et distance</td><td>+5 % Dommages aux sorts, mêlée et distance</td></tr></tbody></table></div>
+  </div>
+</section>
+
+<section id="paragon" class="page">
+  <div class="page-head"><div><h1>Paragon &amp; Glyphes</h1><div class="sub">Caractéristiques → Paragon, ou clic sur le personnage → Paragon.</div></div></div>
+  <div class="section-h" data-rail="Principe">Principe</div>
+  <div class="para">
+    <div class="card"><h3>Le plateau</h3>
+      <div class="ring">
+        <div class="n"><small>NŒUD 3</small><b>4 lignes</b></div><div class="n"><small>NŒUD 4</small><b>4 lignes</b></div><div class="n"><small>NŒUD 5</small><b>4 lignes</b></div>
+        <div class="n"><small>NŒUD 2</small><b>4 lignes</b></div><div class="n mid"><small>CENTRE</small><b>Glyphe</b></div><div class="n"><small>NŒUD 6</small><b>4 lignes</b></div>
+        <div class="n"><small>NŒUD 1</small><b>Départ</b></div><div class="n"><small>NŒUD 8</small><b>4 lignes</b></div><div class="n"><small>NŒUD 7</small><b>4 lignes</b></div>
       </div>
-    </section>
+      <p style="margin-top:12px;color:var(--muted);font-size:13px">8 nœuds × 4 lignes × 10 points = <strong style="color:var(--text)">320 points</strong>.</p></div>
+    <div class="card"><h3>Comment ça marche</h3><div class="steps">
+      <div class="step"><p><strong>Niveau Paragon = plus haut niveau atteint sur le compte.</strong> Tous vos personnages en profitent, même au niveau 1. 1 niveau = 1 point.</p></div>
+      <div class="step"><p><strong>Posez une glyphe au centre.</strong> Sans glyphe, aucun nœud n'est actif et aucun point ne peut être placé.</p></div>
+      <div class="step"><p><strong>Chaque nœud a 4 lignes :</strong> Vitalité, Dommages, Élément A et Élément B (Terre, Feu, Eau ou Air, au libre choix). Chaque point = <strong>+1</strong> dans la ligne, 10 points max par ligne.</p></div>
+      <div class="step"><p><strong>Nœud suivant :</strong> accessible dès qu'une ligne du nœud précédent est complète (10/10).</p></div>
+      <div class="step"><p><strong>Réinitialisation gratuite</strong> d'un nœud ou de tout le plateau. Chaque personnage a son propre build.</p></div>
+    </div></div>
+  </div>
+  <div class="section-h" data-rail="Rangs">Rangs de Paragon</div>
+  <div class="tbl-box"><table><thead><tr><th>Rang</th><th>Niveau Paragon</th><th>Lignes actives par nœud</th></tr></thead><tbody>
+    <tr><td><span class="tag g">I</span></td><td class="mono">1 – 80</td><td>1 ligne par nœud</td></tr>
+    <tr><td><span class="tag b">II</span></td><td class="mono">81 – 160</td><td>2 lignes par nœud</td></tr>
+    <tr><td><span class="tag o">III</span></td><td class="mono">161 – 240</td><td>3 lignes par nœud</td></tr>
+    <tr><td><span class="tag p">IV</span></td><td class="mono">241 et +</td><td>4 lignes par nœud (plateau complet à 320)</td></tr>
+  </tbody></table></div>
 
-    <!-- PATCHS -->
-    <section id="patch" class="page">
-      <div class="page-head">
-        <div>
-          <h1>Patchs</h1>
-          <div class="sub">Détail intégral des notes de patch dans la liste déroulante.</div>
-        </div>
-      </div>
+  <div class="section-h" data-rail="Glyphes : règles">Glyphes : règles</div>
+  <div class="grid g4">
+    <div class="card"><h3>Liées au compte</h3><p>À la connexion, les glyphes de vos autres personnages sont rapatriées dans l'inventaire du personnage connecté.</p></div>
+    <div class="card"><h3>Une seule posée</h3><p>La glyphe centrale doit rester dans l'inventaire : vendue, échangée ou détruite, le Paragon se désactive.</p></div>
+    <div class="card"><h3>Niveau requis</h3><p><span class="rar-c">Commune 1</span> · <span class="rar-h">Héroïque 50</span> · <span class="rar-l">Légendaire 120</span> · <span class="rar-m">Mythique 200</span></p></div>
+    <div class="card"><h3>Passif aléatoire</h3><p>Tiré à la création de la glyphe : un passif dès Héroïque, deux pour une Mythique.</p></div>
+  </div>
 
-      <details class="patch" open>
-        <summary>
-          <span>v1.0 → v1.09 · Passage en 3.7 (patch complet)</span>
-          <span class="mono" style="color:var(--muted)">Déc. 2026</span>
-        </summary>
-        <div class="patch-inner">
-          <div class="section-h">Umbrys passe en 3.7 !</div>
-          <div class="patch-raw">Le client passe de la version 2.51 à la version 3.7. Ce changement ouvre des tas de nouvelles possibilités de gameplay, alors place à vos idées !
-- La transition prend du temps pour chaque interface : le gameplay a été rendu fonctionnel le plus tôt possible, mais tout n'est pas encore terminé.
-- Chaque suggestion compte, mais n'abusez pas : on vise le anka-like+ :P
-- Le salon Bug-Report du Discord a été nettoyé pour débugger dans les meilleures conditions.</div>
+  <div class="section-h" data-rail="Statistiques">Statistiques par rareté</div>
+  <div class="tbl-box"><table><thead><tr><th>Glyphe</th><th class="r">Vitalité</th><th>Stat (au choix du modèle)</th><th>Bonus de sorts</th><th>Passifs</th></tr></thead><tbody>
+    <tr><td><span class="tag g">Commune</span></td><td class="r mono">50</td><td>10 Prospection / Sagesse / Puissance</td><td>+1 dommage de base</td><td class="dim">Aucun</td></tr>
+    <tr><td><span class="tag b">Héroïque I · II · III</span></td><td class="r mono">100 · 125 · 150</td><td>25 Prospection / Sagesse / Puissance</td><td>+5 dommages de base</td><td>1 passif Héroïque</td></tr>
+    <tr><td><span class="tag o">Légendaire I · II · III</span></td><td class="r mono">200 · 250 · 300</td><td>60 Prospection / Sagesse / Puissance</td><td>+8 dommages de base <em>ou</em> −1 PA</td><td>1 passif Légendaire</td></tr>
+    <tr><td><span class="tag p">Mythique de Prospection</span></td><td class="r mono">400</td><td>500 Prospection</td><td rowspan="3">−1 PA et +10 dommages de base</td><td rowspan="3">1 Mythique + 1 Légendaire</td></tr>
+    <tr><td><span class="tag p">Mythique de Puissance</span></td><td class="r mono">—</td><td>200 Puissance, +30 dommages Terre, Feu, Eau, Air</td></tr>
+    <tr><td><span class="tag p">Mythique du Chaos</span></td><td class="r mono">600</td><td>250 Prospection, +10 % Force, Intelligence, Chance, Agilité</td></tr>
+  </tbody></table></div>
+  <p class="lead">« Dommages de base » : ajoutés aux dommages de base de tous vos sorts. « −1 PA » : réduit le coût de tous vos sorts.</p>
 
-          <div class="section-h">Nouvelles classes</div>
-          <div class="patch-raw">Le Kazama :
-* Les Kazamas ne jurent que par leurs poings. Bandages serrés et pieds bien ancrés, ils cherchent le combat au corps à corps et frappent vite et fort.
-* Premier personnage d'une série de 3 nouvelles classes.
-* Possède ses propres sorts et mécaniques à découvrir en jeu !
-* Maîtrise de classe unique !
-* Un dofus a été créé pour son intégration, offert dès la création d'un Kazama.
+  <div class="section-h" data-rail="Tous les passifs">Tous les passifs possibles</div>
+  <div class="grid g3">
+    <div class="card"><h3><span class="tag b">Héroïques</span></h3><ul>
+      <li>Lors d'une attaque, 10 % de chance de récupérer <strong>1 PM</strong> (1 tour, cumulable 3 fois).</li>
+      <li>Lors d'un coup reçu, <strong>+10 résistances fixes</strong> (1 tour, cumulable 5 fois).</li>
+      <li>Sur coup critique infligé, <strong>+5 dommages</strong> (1 tour, cumulable 10 fois).</li>
+      <li>Les invocations coûtent <strong>1 PA de moins</strong>.</li>
+      <li>Chaque PA dépensé confère un <strong>bouclier de 4 % des PV max</strong> (cumulable 3 fois, 1 tour).</li></ul></div>
+    <div class="card"><h3><span class="tag o">Légendaires</span></h3><ul>
+      <li>Lors d'une attaque, 10 % de chance d'infliger un <strong>deuxième coup</strong>.</li>
+      <li>Lors d'un coup reçu, 10 % de chance d'<strong>esquiver le coup</strong>.</li>
+      <li><strong>Bloque le premier coup fatal</strong> reçu (1 fois par combat).</li>
+      <li>Les invocations coûtent <strong>0 PA</strong>.</li>
+      <li>En attaquant, <strong>bouclier de 15 % des PV</strong> au lanceur et à ses alliés (1 tour, cumulable 2 fois).</li>
+      <li>Sous 10 % des PV, <strong>invulnérable</strong> aux attaques pendant 1 tour (1 fois par combat).</li></ul></div>
+    <div class="card"><h3><span class="tag p">Mythiques</span> <span style="font-size:12px;color:var(--muted);font-weight:500">+ 1 passif Légendaire</span></h3><ul>
+      <li>Lors d'une attaque, <strong>35 %</strong> de chance d'infliger un deuxième coup.</li>
+      <li>Réduit les dommages subis de <strong>40 %</strong>.</li>
+      <li>Augmente les dommages finaux de <strong>10 %</strong>.</li></ul></div>
+  </div>
 
-Le Bellaphone :
-* Les Bellaphones sont les envoyés des Dragons Primordiaux. Bénis par les auras héritées des lignées draconiques, ils galvanisent ceux qui les suivent au combat... et précipitent la défaite des ennemis trop pressants ! La Source qui les a vus naître est le berceau de la vie.
-* Maîtrise de classe : D.P.S
-* Possède ses propres sorts et mécaniques à découvrir en jeu !
-* Bellaura et Sérenade s'appliquent à toutes les classes, pas uniquement au Bellaphone.</div>
+  <div class="section-h" data-rail="Obtenir des glyphes">Obtenir des glyphes</div>
+  <div class="grid g2">
+    <div class="card"><h3>Boss mondiaux</h3><p>Chaque vainqueur reçoit une glyphe dont la rareté dépend du niveau du boss : voir la page <button class="btn" onclick="openPage('wb')">Boss mondiaux</button>.</p></div>
+    <div class="card"><h3>Captain Amakna</h3><p>Échange les <strong>Fragments de Glyphe</strong> contre une glyphe <em>mystère</em> (rareté choisie, modèle et passif aléatoires) et rachète vos glyphes.</p></div>
+  </div>
+  <div class="tbl-box"><table><thead><tr><th>Rareté</th><th class="r">Achat (fragments)</th><th class="r">Destruction (fragments)</th></tr></thead><tbody>
+    <tr><td><span class="tag g">Commune</span></td><td class="r mono">500</td><td class="r mono">50</td></tr>
+    <tr><td><span class="tag b">Héroïque</span></td><td class="r mono">750</td><td class="r mono">100</td></tr>
+    <tr><td><span class="tag o">Légendaire</span></td><td class="r mono">1 500</td><td class="r mono">150</td></tr>
+    <tr><td><span class="tag p">Mythique</span></td><td class="r mono">10 000</td><td class="r mono">5 000</td></tr>
+  </tbody></table></div>
+  <p class="lead">Une glyphe posée sur un personnage du compte doit être retirée (page Paragon) avant d'être détruite.</p>
+</section>
 
-          <div class="section-h">Personnage & Mode Héros</div>
-          <div class="patch-raw">Personnage :
-* Création et suppression de personnage fonctionnelles.
-* Apparat gratuit dès la création (Shift + C).
-* À la création : quêtes Tour du monde et Tuto Accès Donjon.
-* Clefs de donjon : téléportation directe (double-clic ou clic droit -> Utiliser).
-* Maîtrise de classe visible dans les altérations.
+<section id="wb" class="page">
+  <div class="page-head"><div><h1>Boss mondiaux</h1><div class="sub">Quatre boss chaque heure, un boss Mythique toutes les 25 minutes, des récompenses garanties pour chaque vainqueur.</div></div></div>
+  <div class="kpis">
+    <div class="kpi"><div class="k">Cycle</div><div class="v">Toutes les heures</div><div class="d">Apparition à l'heure pile</div></div>
+    <div class="kpi"><div class="k">Présence</div><div class="v">15 minutes</div><div class="d">Revient si l'équipe perd</div></div>
+    <div class="kpi"><div class="k">Boss Mythique</div><div class="v">Toutes les 25 min</div><div class="d">Niveau 190+, glyphe Mythique</div></div>
+    <div class="kpi"><div class="k">Récompenses</div><div class="v">100 % / joueur</div><div class="d">Fragments · glyphe · gemme</div></div>
+  </div>
+  <div class="section-h" data-rail="Déroulement">Déroulement</div>
+  <div class="grid g3">
+    <div class="card"><h3>1 · Annonce</h3><p>30, 20 puis 10 minutes avant l'apparition, une annonce donne le <strong>nom</strong>, la <strong>tranche</strong>, le <strong>niveau</strong> et la <strong>position</strong> (lien carte) de chaque boss. Le boss Mythique est annoncé 20 et 10 minutes avant.</p></div>
+    <div class="card"><h3>2 · Apparition</h3><p>Un boss par tranche de niveau, sur une carte extérieure tirée au hasard (jamais en donjon, une sous-zone différente par boss). Il reste <strong>15 minutes</strong>.</p></div>
+    <div class="card"><h3>3 · Combat</h3><p>Si l'équipe perd, le boss réapparaît aussitôt sur la carte jusqu'à la fin des 15 minutes. Une fois vaincu, il disparaît.</p></div>
+  </div>
+  <div class="callout blue"><strong>Où sont les boss ?</strong> Demandez à <strong>Captain Amakna</strong> « Quels sont les prochains boss mondiaux ? » : boss présents (avec le temps restant) et prochaines apparitions.</div>
 
-Mode Héros (jusqu'à 3 personnages secondaires) :
-* Connexion : favoris pour connecter automatiquement les secondaires à la connexion du principal.
-* Changement de secondaire : possible à tout moment (hors combat).
-* Inventaire : partagé en commun avec le personnage principal.
-* Interface : switch en un clic dans chaque menu (Stats, Sorts, Succès, Inventaire, etc.).
-* Combat : le secondaire entre en combat avec vous et la vue bascule sur le joueur actif.
-* Guilde : secondaires ajoutés automatiquement + bonus de guilde actifs.
-* Paragon : aligné sur le plus haut paragon du compte ; plus de message de level up des secondaires sur le principal.</div>
+  <div class="section-h" data-rail="Tranches & glyphes">Tranches &amp; glyphes</div>
+  <div class="tbl-box"><table><thead><tr><th>Tranche</th><th>Boss</th><th>Glyphe gagnée</th><th class="r">Fragments</th><th>Chance de version Mythique</th></tr></thead><tbody>
+    <tr><td class="mono">1 – 50</td><td>Boss de niveau 1 à 50</td><td><span class="tag g">Commune</span></td><td class="r mono">3 à 150</td><td>5 %</td></tr>
+    <tr><td class="mono">51 – 100</td><td>Boss de niveau 51 à 100</td><td><span class="tag g">Commune</span> · 10 % <span class="tag b">Héroïque</span></td><td class="r mono">153 à 300</td><td>5 %</td></tr>
+    <tr><td class="mono">101 – 150</td><td>Boss de niveau 101 à 150</td><td><span class="tag b">Héroïque</span></td><td class="r mono">303 à 450</td><td>5 %</td></tr>
+    <tr><td class="mono">151 – 200</td><td>Boss de niveau 151 à 200</td><td><span class="tag b">Héroïque</span> · <span class="tag o">Légendaire</span> dès le niveau 190</td><td class="r mono">453 à 600</td><td>5 %</td></tr>
+    <tr><td class="mono">Mythique</td><td>Boss de niveau 190+, cycle de 25 min</td><td><span class="tag p">Mythique garantie</span></td><td class="r mono">570 et +</td><td>100 %</td></tr>
+  </tbody></table></div>
 
-          <div class="section-h">Paragons & Glyphes</div>
-          <div class="patch-raw">Paragons :
-* Inspiré de Diablo, accessible depuis le menu des caractéristiques ou clic sur le personnage -> Paragon.
-* 4 niveaux (I, II, III, IV), nécessite une Glyphe équipée pour placer des points.
-* 1 glyphe centrale + 8 nœuds (10 niveaux/nœud = 80/paragon, 320 au total ; niveau 320 min pour tout remplir).
-* Chaque nœud : Vitalité, Dommages + choix entre 2 stats élémentaires ; ligne complète requise avant le suivant.
+  <div class="section-h" data-rail="Récompenses">Récompenses de chaque vainqueur</div>
+  <div class="grid g3">
+    <div class="card"><h3>Fragments de Glyphe</h3><div class="big">3 à 600</div><p>Selon le niveau du boss (570 et + pour le boss Mythique). Multipliés par le bonus de difficulté dès Tourment IV (jusqu'à 295 % en Tourment XVI).</p></div>
+    <div class="card"><h3>Une glyphe</h3><div class="big">100 %</div><p>Rareté selon le niveau du boss. Boss en version Mythique : glyphe Mythique garantie.</p></div>
+    <div class="card"><h3>Une Gemme Horadrique</h3><div class="big">100 %</div><p>Au hasard : Saphir, Ombrine, Émeraude ou Rubis Parfait. Voir <button class="btn" onclick="openPage('stuff')">Équipement</button>.</p></div>
+  </div>
 
-Glyphes :
-* 4 raretés : Commune, Héroïque, Légendaire, Mythique.
-* 2 stats parmi Vitalité (toujours présente), Sagesse, Prospection, Puissance.
-* Passifs dès Héroïque (Légendaires plus puissants).
-* Mythiques (3) : Prospection (500 PP, 400 Vita), Puissance (200 Puissance, +30 dmg Terre/Feu/Eau/Air), Chaos (600 Vita, 250 PP, +10% Force/Agi/Intel/Chance).
-* Toutes les Mythiques : -1 PA sur les sorts, +10 dommages de base + passif légendaire + passif mythique aléatoire (35% double coup, -40% dommages subis, +10% dommages finaux).</div>
+  <div class="section-h" data-rail="Puissance des boss">Puissance des boss</div>
+  <div class="tbl-box"><table><thead><tr><th>Bonus en combat (non désenvoûtables)</th><th>Boss</th><th>Version Mythique</th></tr></thead><tbody>
+    <tr><td><strong>Grade</strong></td><td colspan="2">Grade maximal du monstre</td></tr>
+    <tr><td><strong>Vitalité</strong></td><td class="mono">+30 %</td><td class="mono">+40 %</td></tr>
+    <tr><td><strong>PA / PM</strong></td><td class="mono">+3 / +3</td><td class="mono">+3 / +3</td></tr>
+    <tr><td><strong>Résistances (tous éléments)</strong></td><td class="mono">25 %</td><td class="mono">35 %</td></tr>
+    <tr><td><strong>Taille</strong></td><td colspan="2">×1,15</td></tr>
+  </tbody></table></div>
+  <div class="tbl-box"><table><thead><tr><th>Annonce</th><th>Signification</th></tr></thead><tbody>
+    <tr><td><span class="tag o">Orange</span></td><td>Pré-annonce : 30 / 20 / 10 min avant (20 / 10 min pour le boss Mythique), avec la position.</td></tr>
+    <tr><td><span class="tag r-tag">Rouge</span></td><td>Le boss est apparu, il reste 15 minutes.</td></tr>
+    <tr><td><span class="tag p">Violet</span></td><td>Boss en version Mythique : glyphe Mythique garantie.</td></tr>
+  </tbody></table></div>
+</section>
 
-          <div class="section-h">Difficulté sélectionnable & Boss mondiaux</div>
-          <div class="patch-raw">Difficulté (PNJ « Choisis ta difficulté » sur map start, remplace Mode Ombre) :
-* Défaut Normal (XP de base divisée par 2 vs avant) ; changement hors combat ; le lanceur fixe la difficulté.
-* Normal (100% Vita, 100% XP, 100% drop) jusqu'à Tourment XVI (1000% Vita, +800 Puissance, 440% XP, 270% drop, +295% Fragments WB, niv 200+).
-* Tourment IV+ : +15% Fragments de Glyphe / Tourment sur les boss mondiaux. Tourment IX+ : niveau 200 minimum.
+<section id="difficulte" class="page">
+  <div class="page-head"><div><h1>Difficultés</h1><div class="sub">PNJ « Choisis ta difficulté » sur la carte de départ. Remplace le Mode Ombre.</div></div></div>
+  <div class="grid g4">
+    <div class="card"><h3>Qui décide ?</h3><p>Le combat prend la difficulté du <strong>chef d'équipe</strong> (le principal pour ses héros).</p></div>
+    <div class="card"><h3>Quand ?</h3><p>Changement <strong>hors combat</strong>, autant de fois que voulu. Normal par défaut.</p></div>
+    <div class="card"><h3>Normal</h3><p>XP de base <strong>divisée par 2</strong> par rapport à l'ancien serveur : la difficulté se mérite.</p></div>
+    <div class="card"><h3>Tourment IX +</h3><p>Réservé au <strong>niveau 200</strong>. En dessous, la difficulté est plafonnée à Tourment VIII.</p></div>
+  </div>
+  <div class="callout"><strong>Lien boss mondiaux :</strong> dès Tourment IV, +15 % de Fragments de Glyphe par cran (115 % → 295 %).
+  <button class="btn" onclick="openPage('wb')" style="margin-left:8px">Boss mondiaux</button></div>
+  <div class="section-h" data-rail="Tableau">Tableau des modes</div>
+  <div class="tbl-box"><table><thead><tr><th>Mode</th><th class="r">PV monstres</th><th class="r">Puissance monstres</th><th class="r">XP</th><th class="r">Drop</th><th class="r">Fragments</th><th>Prérequis</th></tr></thead>
+  <tbody><tr><td><span class="tag g">Normal</span></td><td class="r mono">100 %</td><td class="r mono">—</td><td class="r mono">100 %</td><td class="r mono">100 %</td><td class="r mono">—</td><td>—</td></tr><tr><td><span class="tag b">Difficile</span></td><td class="r mono">125 %</td><td class="r mono">—</td><td class="r mono">120 %</td><td class="r mono">110 %</td><td class="r mono">—</td><td>—</td></tr><tr><td><span class="tag o">Tourment I</span></td><td class="r mono">150 %</td><td class="r mono">+50</td><td class="r mono">140 %</td><td class="r mono">120 %</td><td class="r mono">—</td><td>—</td></tr><tr><td><span class="tag o">Tourment II</span></td><td class="r mono">175 %</td><td class="r mono">+100</td><td class="r mono">160 %</td><td class="r mono">130 %</td><td class="r mono">—</td><td>—</td></tr><tr><td><span class="tag o">Tourment III</span></td><td class="r mono">200 %</td><td class="r mono">+150</td><td class="r mono">180 %</td><td class="r mono">140 %</td><td class="r mono">—</td><td>—</td></tr><tr><td><span class="tag o">Tourment IV</span></td><td class="r mono">225 %</td><td class="r mono">+200</td><td class="r mono">200 %</td><td class="r mono">150 %</td><td class="r mono">115 %</td><td>—</td></tr><tr><td><span class="tag o">Tourment V</span></td><td class="r mono">250 %</td><td class="r mono">+250</td><td class="r mono">220 %</td><td class="r mono">160 %</td><td class="r mono">130 %</td><td>—</td></tr><tr><td><span class="tag o">Tourment VI</span></td><td class="r mono">275 %</td><td class="r mono">+300</td><td class="r mono">240 %</td><td class="r mono">170 %</td><td class="r mono">145 %</td><td>—</td></tr><tr><td><span class="tag o">Tourment VII</span></td><td class="r mono">300 %</td><td class="r mono">+350</td><td class="r mono">260 %</td><td class="r mono">180 %</td><td class="r mono">160 %</td><td>—</td></tr><tr><td><span class="tag o">Tourment VIII</span></td><td class="r mono">325 %</td><td class="r mono">+400</td><td class="r mono">280 %</td><td class="r mono">190 %</td><td class="r mono">175 %</td><td>—</td></tr><tr><td><span class="tag r-tag">Tourment IX</span></td><td class="r mono">350 %</td><td class="r mono">+450</td><td class="r mono">300 %</td><td class="r mono">200 %</td><td class="r mono">190 %</td><td>Niv. 200</td></tr><tr><td><span class="tag r-tag">Tourment X</span></td><td class="r mono">375 %</td><td class="r mono">+500</td><td class="r mono">320 %</td><td class="r mono">210 %</td><td class="r mono">205 %</td><td>Niv. 200</td></tr><tr><td><span class="tag r-tag">Tourment XI</span></td><td class="r mono">400 %</td><td class="r mono">+550</td><td class="r mono">340 %</td><td class="r mono">220 %</td><td class="r mono">220 %</td><td>Niv. 200</td></tr><tr><td><span class="tag r-tag">Tourment XII</span></td><td class="r mono">425 %</td><td class="r mono">+600</td><td class="r mono">360 %</td><td class="r mono">230 %</td><td class="r mono">235 %</td><td>Niv. 200</td></tr><tr><td><span class="tag r-tag">Tourment XIII</span></td><td class="r mono">500 %</td><td class="r mono">+650</td><td class="r mono">380 %</td><td class="r mono">240 %</td><td class="r mono">250 %</td><td>Niv. 200</td></tr><tr><td><span class="tag r-tag">Tourment XIV</span></td><td class="r mono">600 %</td><td class="r mono">+700</td><td class="r mono">400 %</td><td class="r mono">250 %</td><td class="r mono">265 %</td><td>Niv. 200</td></tr><tr><td><span class="tag r-tag">Tourment XV</span></td><td class="r mono">800 %</td><td class="r mono">+750</td><td class="r mono">420 %</td><td class="r mono">260 %</td><td class="r mono">280 %</td><td>Niv. 200</td></tr><tr><td><span class="tag r-tag">Tourment XVI</span></td><td class="r mono">1000 %</td><td class="r mono">+800</td><td class="r mono">440 %</td><td class="r mono">270 %</td><td class="r mono">295 %</td><td>Niv. 200</td></tr></tbody></table></div>
+  <p class="lead">XP en pourcentage de l'XP du mode Normal. Les PV supplémentaires s'appliquent au placement, et aux monstres des vagues suivantes.</p>
+</section>
 
-Boss mondiaux :
-* Toutes les 60 min (après un démarrage), 5 boss (1-50, 51-100, 101-150, 151-200), restent 15 min.
-* Annonces chat (vert/rouge/violet) ; stats grade max + 30% vitalité ; 25% Mythique sur 101-150 et 151-200.
-* Récompenses (100%/joueur) : Fragments (3 × niveau), 1 Glyphe (Mythique garantie si boss Mythique), 1 Gemme Horadrique.</div>
+<section id="donjons" class="page">
+  <div class="page-head"><div><h1>Donjons &amp; Succès</h1><div class="sub">La clef se mérite dans la zone : battez ses monstres, le donjon s'ouvre.</div></div></div>
+  <div class="section-h" data-rail="Obtenir une clef">Obtenir une clef</div>
+  <div class="card" style="margin-bottom:18px"><div class="steps">
+    <div class="step"><p><strong>Validez le succès des monstres de la zone</strong> (même famille que le boss du donjon). Le succès donne directement la ou les clefs du donjon lié.</p></div>
+    <div class="step"><p><strong>Utilisez la clef</strong> (double-clic ou clic droit → Utiliser) : téléportation directe devant le donjon.</p></div>
+    <div class="step"><p><strong>Battez le boss</strong> : il donne sa clef à <strong>100 %</strong> pour recommencer. Les clefs ne tombent plus sur les monstres de la zone.</p></div>
+  </div></div>
+  <div class="grid g3">
+    <div class="card"><h3>Il vous manque la clef ?</h3><p>Le PNJ d'entrée affiche un <strong>lien vers le succès</strong> à valider. Un clic ouvre directement le succès dans la fenêtre des succès.</p></div>
+    <div class="card"><h3>Sortir du donjon</h3><p>Le bouton <strong>porte rouge</strong> (hors combat) vous ramène devant l'entrée et <strong>vous rend la clef</strong>.</p></div>
+    <div class="card"><h3>Donjons sans succès</h3><p>Quelques donjons n'ont pas de succès de monstres : leur clef tombe sur les monstres de la zone. <code>.drop</code> indique qui la donne.</p></div>
+  </div>
+  <div class="section-h" data-rail="Succès">Succès</div>
+  <div class="grid g3">
+    <div class="card"><h3>Dès le niveau 1</h3><p>Tous les succès sont accessibles dès le niveau 1, sauf ceux qui demandent un niveau précis.</p></div>
+    <div class="card"><h3>Succès de score</h3><p><strong>12 succès</strong> de points : tous les <strong>600 points</strong> de succès, un Dofus.</p></div>
+    <div class="card"><h3>Quête Tuto Accès Donjon</h3><p>Parlez au PNJ devant la crypte de Kardorim : quête terminée, la clef de Kardorim et 10 000 kamas en récompense.</p></div>
+  </div>
+  <div class="section-h" data-rail="Vagues & artefacts">Vagues &amp; artefacts</div>
+  <div class="tbl-box"><table><thead><tr><th>Système</th><th>Règle</th></tr></thead><tbody>
+    <tr><td><strong>Vagues</strong></td><td><code>.vagues</code> active ou coupe les vagues de monstres dans les combats de boss que vous lancez (réglage conservé).</td></tr>
+    <tr><td><strong>Artefacts</strong></td><td>4 emplacements. 100 % sur Kardorim, Tournesol Affamé et Mob l'Éponge ; 0,5 % à 0,15 % sur les autres boss.</td></tr>
+    <tr><td><strong>Osavora</strong></td><td>Donjon accessible.</td></tr>
+  </tbody></table></div>
+</section>
 
-          <div class="section-h">Combat, Challenges, PvM, Équipement, Économie, Social & Patch</div>
-          <div class="patch-raw">Combat & Challenges : placement/tours/pings corrigés, Roublabot jouable, variantes équipables, Solo de retour, Tueur à vue / Miroir / Distance de sécurité, .vagues limité à la 1re vague (sauf Élite).
-PvM & Artefacts : Osavora accessible, Gemmes Horadriques de stats (0,01%), 4 slots d'artefact (100% Kardorim / Tournesol / Mob l'Éponge ; autres 0,5% à 0,15%).
-Succès : tous dès niv 1 (hors prérequis niveau), 12 succès de score (tous les 600 pts = 1 dofus), chaîne de clefs.
-Équipement & Dracorunes : Tier 10 + FM, 10 slots Dofus (niv 6), 2 slots Gemme Horadrique (15%), Bouclier de l'Intrépide revu, Truk divin -> Fragment de Glyphe, 6 Dracorunes dès niv 1.
-Captain Amakna (.start) : achat 500 / 750 / 1 500 / 10 000 ; destruction 50 / 100 / 150 / 5 000 fragments.
-Économie & Social : M. Bonafer, FM équilibrée, filtre Caractéristiques, Vendre tout protégé, Auto Follow/Join/Ready, Guildalogemme (1 000 k) + .guild, cosmétiques corrigés.
-Conservé : Maîtrise de classe, sorts 2.51 (modifs Dvil).
-Retiré : multiplicateur vitalité PvM, slot pokémon, cosmétiques à stats, évolution des dofus, gobelin en donjon.
-Optimisation : fenêtre Windows débloquée à la fermeture.
-Suite : Songe Infini, Lignée Draconique à découvrir en jeu.</div>
-        </div>
-      </details>
-    </section>
+<section id="stuff" class="page">
+  <div class="page-head"><div><h1>Équipement</h1><div class="sub">Amélioration jusqu'au palier 10, sertissage horadrique, Dofus et Dracorunes.</div></div></div>
+  <div class="section-h" data-rail="Amélioration">Amélioration d'objets</div>
+  <p class="lead">Déposez les exemplaires requis au PNJ d'amélioration pour passer au palier 1. Ensuite, un seul exemplaire et des kamas suffisent pour chaque palier suivant. <strong>Palier maximum : 10.</strong></p>
+  <div class="tbl-box"><table><thead><tr><th>Type d'objet</th><th class="c">Exemplaires (palier 0 → 1)</th><th>Gain par palier</th><th>Coût</th></tr></thead><tbody>
+    <tr><td><strong>Objet classique</strong></td><td class="c mono">3</td><td>+10 % des stats (sur le jet maximal)</td><td>Palier 1 : niveau × 100 kamas +15 % par palier ; ensuite ≈ 333 k (palier 2) à 1 M (palier 10) pour un objet niveau 100</td></tr>
+    <tr><td><strong>Familier, Montilier, Dragodinde, Muldo, Volkorne</strong></td><td class="c mono">10</td><td>+5 % des stats</td><td>10 000 000 kamas par amélioration</td></tr>
+    <tr><td><strong>Artefact</strong></td><td class="c mono">3</td><td>+25 % des stats</td><td>Niveau × 100 kamas, +15 % par palier</td></tr>
+    <tr><td><strong>Gemme</strong></td><td class="c mono">5</td><td><strong>+1</strong> sur chacune de ses stats (ex. 15 % → 16 %)</td><td>10 000 000 kamas par amélioration</td></tr>
+    <tr><td><strong>Dofus</strong></td><td class="c mono">3 (5 pour le Légendaire)</td><td>Devient Légendaire Mythique</td><td>10 000 000 kamas</td></tr>
+    <tr><td><strong>Étincelle</strong></td><td class="c mono">5</td><td>Fusion en 1 Étincelle Sublimée</td><td>Niveau × 100 kamas</td></tr>
+  </tbody></table></div>
 
-    <!-- CLASSES -->
-    <section id="classes" class="page">
-      <div class="page-head">
-        <div>
-          <h1>Classes</h1>
-          <div class="sub">Nouvelles classes ajoutées au passage 3.7.</div>
-        </div>
-      </div>
+  <div class="section-h" data-rail="Gemmes Horadriques">Gemmes Horadriques</div>
+  <div class="grid g2">
+    <div class="card"><h3>Sertissage</h3><ul>
+      <li><strong>Emplacement 1 :</strong> l'objet. <strong>Emplacement 2 :</strong> la gemme. <strong>Emplacement 3 (option) :</strong> une étincelle.</li>
+      <li>La gemme ajoute <strong>15 %</strong> de la valeur actuelle de sa statistique sur l'objet.</li>
+      <li>La statistique doit déjà exister sur l'objet. <strong>Un seul sertissage par objet.</strong></li>
+      <li>Un objet serti garde son bonus lors de ses améliorations suivantes.</li></ul></div>
+    <div class="card"><h3>Étincelles</h3><ul>
+      <li><strong>Étincelle Sublimée :</strong> bonus doublé, 10 % de chance de le tripler.</li>
+      <li><strong>Étincelle Sublimée Parfaite :</strong> bonus triplé, 0,01 % de chance de le quadrupler.</li></ul></div>
+  </div>
+  <div class="tbl-box"><table><thead><tr><th>Gemme</th><th>Statistique ciblée</th><th>Origine</th></tr></thead><tbody>
+    <tr><td><strong>Ombrine Parfaite</strong></td><td><span class="el el-terre">Force</span></td><td>Boss mondiaux</td></tr>
+    <tr><td><strong>Rubis Parfait</strong></td><td><span class="el el-feu">Intelligence</span></td><td>Boss mondiaux</td></tr>
+    <tr><td><strong>Saphir Parfait</strong></td><td><span class="el el-eau">Chance</span></td><td>Boss mondiaux</td></tr>
+    <tr><td><strong>Émeraude Parfaite</strong></td><td><span class="el el-air">Agilité</span></td><td>Boss mondiaux</td></tr>
+  </tbody></table></div>
 
-      <div class="tbl-box">
-        <table>
-          <thead>
-            <tr><th>Classe</th><th>Style</th><th>Maîtrise</th><th>Spécificité</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Kazama</strong></td>
-              <td>Corps à corps aux poings</td>
-              <td>Unique</td>
-              <td>Premier d'une série de 3 nouvelles classes.</td>
-            </tr>
-            <tr>
-              <td><strong>Bellaphone</strong></td>
-              <td>Auras draconiques</td>
-              <td>D.P.S</td>
-              <td><code>Bellaura</code> et <code>Sérénade</code>.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+  <div class="section-h" data-rail="Emplacements">Emplacements &amp; Dracorunes</div>
+  <div class="grid g3">
+    <div class="card"><h3>Équipement</h3><p><strong>Tier 10 + forgemagie</strong> : nécessaire pour venir à bout des derniers Tourments.</p></div>
+    <div class="card"><h3>Dofus</h3><p><strong>10 emplacements</strong> de Dofus, plus <strong>2 emplacements</strong> de Gemme Horadrique.</p></div>
+    <div class="card"><h3>Dracorunes</h3><p>6 Dracorunes dès le niveau 1 : Émeraude, Pourpre, Turquoise, Ocre, Ivoire, Ébène.</p></div>
+  </div>
+</section>
 
-    <!-- PARAGON & GLYPHES -->
-    <section id="paragon" class="page">
-      <div class="page-head">
-        <div>
-          <h1>Paragon & Glyphes</h1>
-          <div class="sub">Accès via Caractéristiques ou clic personnage → Paragon.</div>
-        </div>
-      </div>
+<section id="combat" class="page">
+  <div class="page-head"><div><h1>Combat &amp; Challenges</h1><div class="sub">Les challenges du client 3.7, jugés par le serveur à la fin de chaque action.</div></div></div>
+  <div class="section-h" data-rail="Challenges">Challenges</div>
+  <div class="grid g3">
+    <div class="card"><h3>Tirage</h3><p>Les challenges génériques sont tirés parmi ceux qui sont <strong>activables</strong> dans le combat (nombre de joueurs, monstres présents, donjon…). Seuls ces challenges génériques donnent un bonus d'XP et de butin.</p></div>
+    <div class="card"><h3>Cibles désignées</h3><p>Élitiste, Premier, Dernier, Imprévisible, Tueur à gages, Cruel, Ordonné… : la cible est <strong>pointée</strong> et mise à jour dès qu'elle change. Tuer la cible désignée ne fait jamais échouer le challenge.</p></div>
+    <div class="card"><h3>Combats à vagues</h3><p>Les challenges de succès sont jugés sur la <strong>première vague</strong> uniquement, sauf les challenges Élite.</p></div>
+  </div>
+  <div class="section-h" data-rail="Réactions">Réactions de l'équipe</div>
+  <div class="grid g2">
+    <div class="card"><h3>Challenge raté</h3><p>Les alliés joueurs se tournent vers le fautif et le <strong>huent</strong> (attitude tirée au hasard : huer, pouce baissé, facepaume, refuser, rire…).</p></div>
+    <div class="card"><h3>Challenge réussi</h3><p>Celui qui réussit prend la pose du <strong>champion</strong> pendant que ses alliés l'<strong>encouragent</strong>, tous en même temps.</p></div>
+  </div>
+  <div class="section-h" data-rail="Outils de combat">Outils de combat</div>
+  <div class="tbl-box"><table><thead><tr><th>Commande</th><th>Effet</th></tr></thead><tbody>
+    <tr><td><code>.pass</code></td><td>Passe automatiquement vos tours.</td></tr>
+    <tr><td><code>.retry</code></td><td>Annule le combat en cours.</td></tr>
+    <tr><td><code>.autojoin</code></td><td>Rejoint automatiquement les combats du chef de groupe (téléportation si nécessaire).</td></tr>
+    <tr><td><code>.vagues</code></td><td>Active ou coupe les vagues dans les combats de boss que vous lancez.</td></tr>
+    <tr><td><code>.what &lt;sort&gt;</code></td><td>Détails du premier niveau d'un sort.</td></tr>
+  </tbody></table></div>
+</section>
 
-      <div class="section-h" data-rail="Plateau horaire">Présentation du menu paragon</div>
-      <div class="paragon-grid-wrap">
-        <div class="ring-box">
-          <div style="display:flex;justify-content:space-between;font-size:12.5px;">
-            <strong>I/II/III/IV = niveau requis</strong>
-          </div>
-          <div class="ring">
-            <div class="n" data-n="3" onclick="selNode(3)"><b>20/100/180/260</b></div>
-            <div class="n" data-n="4" onclick="selNode(4)"><b>30/110/190/270</b></div>
-            <div class="n" data-n="5" onclick="selNode(5)"><b>40/120/200/280</b></div>
-            <div class="n" data-n="2" onclick="selNode(2)"><b>10/90/170/250</b></div>
-            <div class="n mid"><small>CENTRE</small><b>Glyphe</b></div>
-            <div class="n" data-n="6" onclick="selNode(6)"><b>50/130/210/290</b></div>
-            <div class="n on" data-n="1" onclick="selNode(1)"><b>1/80/160/240</b></div>
-            <div class="n" data-n="8" onclick="selNode(8)"><b>70/150/230/310</b></div>
-            <div class="n" data-n="7" onclick="selNode(7)"><b>60/140/220/300</b></div>
-          </div>
-        </div>
+<section id="perso" class="page">
+  <div class="page-head"><div><h1>Personnage &amp; Héros</h1><div class="sub">Mode Héros, commandes utiles et vie sociale.</div></div></div>
+  <div class="section-h" data-rail="Mode Héros">Mode Héros</div>
+  <div class="grid g3">
+    <div class="card"><h3>Jusqu'à 3 secondaires</h3><p>Connectez jusqu'à <strong>trois personnages</strong> du compte avec le principal. Marquez-les en <strong>favoris</strong> pour qu'ils se connectent avec lui.</p></div>
+    <div class="card"><h3>Tout est partagé</h3><p><strong>Inventaire commun</strong> avec le principal, bascule en un clic dans chaque menu (caractéristiques, sorts, succès, inventaire…). Guilde rejointe automatiquement, bonus actifs.</p></div>
+    <div class="card"><h3>En combat</h3><p>Les secondaires entrent en combat avec vous ; la vue bascule sur le personnage qui joue. Changement de secondaire possible à tout moment hors combat.</p></div>
+  </div>
+  <div class="callout">Le Paragon des héros suit le <strong>plus haut niveau du compte</strong> ; les glyphes viennent du sac du principal.</div>
 
-        <div class="tbl-box" style="margin-bottom:0">
-          <table>
-            <thead>
-              <tr><th>Ligne du nœud</th><th>Règle</th><th>Condition</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><strong>Vitalité</strong></td><td>Fixe</td><td rowspan="2">Toujours actives sur le nœud</td></tr>
-              <tr><td><strong>Dommages</strong></td><td>Fixe</td></tr>
-              <tr><td><strong>Élément A</strong></td><td>Au choix (2 stats)</td><td rowspan="2">Ligne complète requise avant le nœud suivant</td></tr>
-              <tr><td><strong>Élément B</strong></td><td>Au choix (2 stats)</td></tr>
-              <tr><td><strong>Compte</strong></td><td>Alignement</td><td>Calé sur le plus haut Paragon du Mode Héros</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="section-h" data-rail="Raretés & recyclage">Glyphes — Raretés & Captain Amakna (<code>.start</code>)</div>
-      <div class="tbl-box">
-        <table>
-          <thead>
-            <tr><th>Rareté</th><th>Stats (2 max)</th><th>Passif</th><th class="r">Achat</th><th class="r">Recyclage</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><span class="tag g">Commune</span></td><td>Vitalité + 1 (Sag / PP / Puiss.)</td><td>Aucun</td><td class="r mono">500</td><td class="r mono">50</td></tr>
-            <tr><td><span class="tag b">Héroïque</span></td><td>Vitalité + 1</td><td>1 passif héroïque aléatoire</td><td class="r mono">750</td><td class="r mono">100</td></tr>
-            <tr><td><span class="tag o">Légendaire</span></td><td>Vitalité + 1</td><td>1 passif légendaire</td><td class="r mono">1 500</td><td class="r mono">150</td></tr>
-            <tr><td><span class="tag p">Mythique</span></td><td>Voir tableau ci-dessous</td><td>1 légendaire + 1 mythique</td><td class="r mono">10 000</td><td class="r mono">5 000</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="section-h" data-rail="Glyphes Mythiques">Glyphes Mythiques</div>
-      <div class="tbl-box">
-        <table>
-          <thead>
-            <tr><th>Modèle</th><th>Stats fixes</th><th>Bonus communs</th><th>Passif mythique</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><span class="tag p">Prospection</span></td><td class="mono">500 Prospection · 400 Vitalité</td><td rowspan="3"><strong>-1 PA</strong> sorts<br><strong>+10 dmg</strong> base</td><td rowspan="3">Double Passif</td></tr>
-            <tr><td><span class="tag p">Puissance</span></td><td class="mono">200 Puissance / +30 Dommages Terre,Feu,Eau,Air</td></tr>
-            <tr><td><span class="tag p">Chaos</span></td><td class="mono">600 Vita / 250 PP / +10% stats Terre,Feu,Eau,Air</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- DIFFICULTÉS -->
-    <section id="difficulte" class="page">
-      <div class="page-head">
-        <div>
-          <h1>Difficultés</h1>
-          <div class="sub">PNJ « Choisis ta difficulté » (map start) — remplace Mode Ombre.</div>
-        </div>
-      </div>
-
-      <div class="callout">
-        <span><strong>Lien World Boss :</strong> dès Tourment IV, <strong>+15% Fragments / Tourment</strong> (max <strong>+295%</strong>).</span>
-        <button class="btn" onclick="openPage('wb')">Voir World Boss</button>
-      </div>
-
-      <div class="tbl-box">
-        <table>
-          <thead>
-            <tr>
-              <th>Mode</th>
-              <th class="r">Vita</th>
-              <th class="r">Puissance</th>
-              <th class="r">XP</th>
-              <th class="r">Drop</th>
-              <th class="r">Frag. WB</th>
-              <th>Prérequis</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><span class="tag g">Normal</span></td><td class="r mono">100%</td><td class="r mono">—</td><td class="r mono">100%</td><td class="r mono">100%</td><td class="r mono">—</td><td>Défaut (XP base ÷ 2)</td></tr>
-            <tr><td><span class="tag b">Difficile</span></td><td class="r mono">125%</td><td class="r mono">—</td><td class="r mono">120%</td><td class="r mono">110%</td><td class="r mono">—</td><td>—</td></tr>
-            <tr><td><span class="tag o">Tourment I</span></td><td class="r mono">150%</td><td class="r mono">+50</td><td class="r mono">140%</td><td class="r mono">120%</td><td class="r mono">—</td><td>—</td></tr>
-            <tr><td><span class="tag o">Tourment II</span></td><td class="r mono">175%</td><td class="r mono">+100</td><td class="r mono">160%</td><td class="r mono">130%</td><td class="r mono">—</td><td>—</td></tr>
-            <tr><td><span class="tag o">Tourment III</span></td><td class="r mono">200%</td><td class="r mono">+150</td><td class="r mono">180%</td><td class="r mono">140%</td><td class="r mono">—</td><td>—</td></tr>
-            <tr><td><span class="tag o">Tourment IV</span></td><td class="r mono">225%</td><td class="r mono">+200</td><td class="r mono">200%</td><td class="r mono">150%</td><td class="r mono">+15%</td><td>—</td></tr>
-            <tr><td><span class="tag o">Tourment V</span></td><td class="r mono">250%</td><td class="r mono">+250</td><td class="r mono">220%</td><td class="r mono">160%</td><td class="r mono">+30%</td><td>—</td></tr>
-            <tr><td><span class="tag o">Tourment VI</span></td><td class="r mono">275%</td><td class="r mono">+300</td><td class="r mono">240%</td><td class="r mono">170%</td><td class="r mono">+45%</td><td>—</td></tr>
-            <tr><td><span class="tag o">Tourment VII</span></td><td class="r mono">300%</td><td class="r mono">+350</td><td class="r mono">260%</td><td class="r mono">180%</td><td class="r mono">+60%</td><td>—</td></tr>
-            <tr><td><span class="tag o">Tourment VIII</span></td><td class="r mono">325%</td><td class="r mono">+400</td><td class="r mono">280%</td><td class="r mono">190%</td><td class="r mono">+75%</td><td>—</td></tr>
-            <tr><td><span class="tag r-tag">Tourment IX</span></td><td class="r mono">350%</td><td class="r mono">+450</td><td class="r mono">300%</td><td class="r mono">200%</td><td class="r mono">+90%</td><td>Niv. 200</td></tr>
-            <tr><td><span class="tag r-tag">Tourment X</span></td><td class="r mono">375%</td><td class="r mono">+500</td><td class="r mono">320%</td><td class="r mono">210%</td><td class="r mono">+105%</td><td>Niv. 200</td></tr>
-            <tr><td><span class="tag r-tag">Tourment XI</span></td><td class="r mono">400%</td><td class="r mono">+550</td><td class="r mono">340%</td><td class="r mono">220%</td><td class="r mono">+120%</td><td>Niv. 200</td></tr>
-            <tr><td><span class="tag r-tag">Tourment XII</span></td><td class="r mono">425%</td><td class="r mono">+600</td><td class="r mono">360%</td><td class="r mono">230%</td><td class="r mono">+135%</td><td>Niv. 200</td></tr>
-            <tr><td><span class="tag r-tag">Tourment XIII</span></td><td class="r mono">500%</td><td class="r mono">+650</td><td class="r mono">380%</td><td class="r mono">240%</td><td class="r mono">+150%</td><td>Niv. 200</td></tr>
-            <tr><td><span class="tag r-tag">Tourment XIV</span></td><td class="r mono">600%</td><td class="r mono">+700</td><td class="r mono">400%</td><td class="r mono">250%</td><td class="r mono">+165%</td><td>Niv. 200</td></tr>
-            <tr><td><span class="tag r-tag">Tourment XV</span></td><td class="r mono">800%</td><td class="r mono">+750</td><td class="r mono">420%</td><td class="r mono">260%</td><td class="r mono">+180%</td><td>Niv. 200</td></tr>
-            <tr><td><span class="tag r-tag">Tourment XVI</span></td><td class="r mono">1000%</td><td class="r mono">+800</td><td class="r mono">440%</td><td class="r mono">270%</td><td class="r mono">+295%</td><td>Niv. 200</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- WORLD BOSS -->
-    <section id="wb" class="page">
-      <div class="page-head">
-        <div>
-          <h1>World Boss</h1>
-          <div class="sub"> · Toutes les 60 min (après un démarrage) · 5 boss · 15 min actif puis disparaît  · </div>
-        </div>
-      </div>
-
-      <div class="section-h" data-rail="Tranches & loots">Tranches & récompenses (100% / joueur)</div>
-      <div class="tbl-box">
-        <table>
-          <thead>
-            <tr><th>Tranche</th><th>Taux Mythique</th><th>Glyphe</th><th>Fragments (3x niveau)</th><th>Gemme</th></tr>
-          </thead>
-          <tbody>
-            <tr><td class="mono">1–50</td><td>5%</td><td><span class="tag g">Commune</span></td><td class="mono">3 à 150</td><td>1 Horadrique</td></tr>
-            <tr><td class="mono">51–100</td><td>5%</td><td><span class="tag g">Commune</span> <span class="tag b">10% chance Héroïque</span></td><td class="mono">153 à 300</td><td>1 Horadrique</td></tr>
-            <tr><td class="mono">101–189</td><td class="mono">5%</td><td><span class="tag b">Héroïque</span></td><td class="mono">303 à 567</td><td>1 Horadrique</td></tr>
-            <tr><td class="mono">190–200</td><td class="mono">5%</td><td><span class="tag o">Légendaire</span></td><td class="mono">570 à 600</td><td>1 Horadrique</td></tr>
-            <tr><td class="mono">190+</td><td class="mono">100%</td><td><span class="tag p">Mythique</span></td><td class="mono">570 à ..</td><td>1 Horadrique</td></tr>
-        </table>
-      </div>
-
-      <div class="section-h" data-rail="Annonces & règles">Annonces chat & règles</div>
-      <div class="tbl-box">
-        <table>
-          <thead><tr><th>Signal / Règle</th><th>Détail</th></tr></thead>
-          <tbody>
-            <tr><td><span class="tag g">Vert</span></td><td>Pré-annonce (nom et coordonnées).</td></tr>
-            <tr><td><span class="tag r-tag">Rouge</span></td><td>Apparition effective (revient si défaite dans les 15 min).</td></tr>
-            <tr><td><span class="tag p">Violet</span></td><td>Version Mythique active (Glyphe Mythique garantie).</td></tr>
-            <tr><td><strong>Stats</strong></td><td>Grade max + 30% Vitalité (non désenvoûtable).</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- HÉROS, STUFF & PVM -->
-    <section id="systemes" class="page">
-      <div class="page-head">
-        <div>
-          <h1>Héros, Stuff & PvM</h1>
-          <div class="sub">Paramètres transverses en tableaux compacts.</div>
-        </div>
-      </div>
-
-      <div class="cols-2">
-        <div class="sheet">
-          <h2>Mode Héros (3 max)</h2>
-          <ul>
-            <li><strong>Connexion :</strong> favoris auto au lancement du principal.</li>
-            <li><strong>Switch :</strong> hors combat ; bascule auto en combat.</li>
-            <li><strong>Partage :</strong> inventaire commun, guilde auto + bonus, Paragon aligné.</li>
-          </ul>
-        </div>
-        <div class="sheet">
-          <h2>Équipement & Dracorunes</h2>
-          <ul>
-            <li><strong>Slots :</strong> Tier 10 + FM, 10 Dofus (niv. 6), 2 Gemmes (15%).</li>
-            <li><strong>Dracorunes :</strong> 6 runes dès niv. 1 (Émeraude, Pourpre, Turquoise, Ocre, Ivoire, Ébène).</li>
-            <li><strong>Divers :</strong> Bouclier de l'Intrépide revu ; Truk divin → Fragment.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="tbl-box">
-        <table>
-          <thead><tr><th>Système</th><th>Règle</th></tr></thead>
-          <tbody>
-            <tr><td><strong>Donjons</strong></td><td>Osavora ouvert ; <code>.vagues</code> limité à la 1re vague (sauf Élite).</td></tr>
-            <tr><td><strong>Artefacts (4 slots)</strong></td><td>100% Kardorim / Tournesol / Mob l'Éponge ; autres 0,5%–0,15%.</td></tr>
-            <tr><td><strong>Succès</strong></td><td>Tous dès niv. 1 ; 12 succès de score (1 Dofus / 600 pts).</td></tr>
-            <tr><td><strong>Social</strong></td><td><code>Guildalogemme</code> (1 000 k) + <code>.guild</code> ; Auto Follow/Join/Ready.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-  </main>
-</div>
-
-<script>
-function buildRail(id) {
-  const rail = document.getElementById('rail');
-  const page = document.getElementById(id);
-  if (!rail || !page) return;
-  const heads = [...page.querySelectorAll('[data-rail]')];
-  if (!heads.length) { rail.innerHTML = '<div class="rail-title">Page</div><a style="color:var(--dim)">Vue unique</a>'; return; }
-  rail.innerHTML = '<div class="rail-title">Sur cette page</div>' + heads.map((h, i) => {
-    const hid = 'sec_' + id + '_' + i;
-    h.id = hid;
-    return `<a onclick="document.getElementById('${hid}').scrollIntoView({behavior:'smooth'})">${h.dataset.rail}</a>`;
-  }).join('');
-}
-
-function openPage(id) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  const p = document.getElementById(id);
-  const t = document.querySelector(`.tab[data-t="${id}"]`);
-  if (p) p.classList.add('active');
-  if (t) t.classList.add('active');
-  buildRail(id);
-  window.scrollTo({ top: 0 });
-}
-
-function selNode(n) {
-  document.querySelectorAll('.n[data-n]').forEach(el => el.classList.toggle('on', Number(el.dataset.n) === n));
-}
-
-buildRail('accueil');
-</script>
-</body>
-</html>
+  <div class="section-h" data-rail="Commandes">Commandes utiles</div>
+  <div class="grid g2">
+    <div class="tbl-box" style="margin-bottom:0"><table><thead><tr><th>Commande</th><th>Groupe &amp; déplacements</th></tr></thead><tbody>
+      <tr><td><code>.perso2 &lt;nom&gt;</code></td><td>Connecte un personnage secondaire (<code>.perso2 off</code> pour le retirer).</td></tr>
+      <tr><td><code>.gg</code></td><td>Invite tous les membres connectés de votre guilde (12 max).</td></tr>
+      <tr><td><code>.tpchef</code> · <code>.tpauto</code></td><td>Téléporte au chef du groupe, une fois ou automatiquement.</td></tr>
+      <tr><td><code>.guild</code></td><td>Création de guilde (ou Guildalogemme, 1 000 k).</td></tr>
+    </tbody></table></div>
+    <div class="tbl-box" style="margin-bottom:0"><table><thead><tr><th>Commande</th><th>Informations</th></tr></thead><tbody>
+      <tr><td><code>.mob</code></td><td>Monstres et boss de la sous-zone, avec leur fréquence.</td></tr>
+      <tr><td><code>.qui &lt;monstre&gt;</code></td><td>Objets que donne un monstre et leurs taux.</td></tr>
+      <tr><td><code>.quoi &lt;objet&gt;</code></td><td>Monstres qui donnent un objet.</td></tr>
+      <tr><td><code>.pano &lt;panoplie&gt;</code></td><td>Monstres qui donnent les objets d'une panoplie.</td></tr>
+      <tr><td><code>.drop</code></td><td>Qui donne la clef du donjon de la zone.</td></tr>
+      <tr><td><code>.power</code></td><td>Analyse complète de votre puissance et de votre optimisation.</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="section-h" data-rail="Économie">Économie &amp; confort</div>
+  <div class="grid g3">
+    <div class="card"><h3>Hôtel de vente</h3><p>M. Bonafer, filtre par caractéristiques, « Vendre tout » protégé.</p></div>
+    <div class="card"><h3>Forgemagie</h3><p>Forgemagie équilibrée. Un objet amélioré garde ses runes exotiques lors des paliers suivants.</p></div>
+    <div class="card"><h3>Captain Amakna</h3><p>Sur la place de départ : glyphes contre Fragments, rachat des glyphes, horaires des boss mondiaux.</p></div>
+  </div>
+  <p class="foot">Wiki Umbrys 3.7 — gameplay uniquement. Les valeurs proviennent directement du serveur.</p>
+</section>
+</main></div><script>
+function buildRail(id){const rail=document.getElementById('rail');const page=document.getElementById(id);if(!rail||!page)return;
+const heads=[...page.querySelectorAll('[data-rail]')].filter(h=>!h.closest('.subpage')||h.closest('.subpage').classList.contains('active'));
+if(!heads.length){rail.innerHTML='<div class="rail-title">Page</div><a style="color:var(--dim)">Vue unique</a>';return;}
+rail.innerHTML='<div class="rail-title">Sur cette page</div>'+heads.map((h,i)=>{const hid='sec_'+id+'_'+i;h.id=hid;return `<a onclick="document.getElementById('${hid}').scrollIntoView({behavior:'smooth'})">${h.dataset.rail}</a>`}).join('');}
+function openPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+const p=document.getElementById(id);const t=document.querySelector(`.tab[data-t="${id}"]`);if(p)p.classList.add('active');if(t)t.classList.add('active');buildRail(id);window.scrollTo({top:0});
+try{history.replaceState(null,'','#/'+id)}catch(e){}}
+function openSub(group,id){document.querySelectorAll(`.subpage[data-g="${group}"]`).forEach(s=>s.classList.toggle('active',s.id===id));
+document.querySelectorAll(`.subtab[data-g="${group}"]`).forEach(b=>b.classList.toggle('active',b.dataset.s===id));buildRail(document.querySelector('.page.active').id);}
+(function(){const h=(location.hash||'').replace(/^#\/?/,'');openPage(document.getElementById(h)&&document.getElementById(h).classList.contains('page')?h:'accueil');})();
+</script></body></html>
